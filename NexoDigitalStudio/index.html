@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="Crea tarjetas digitales, miniwebs, códigos QR y fichas imprimibles.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>NexoDigital Studio — Beta</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#e5edf5;background:#0b1220;--accent:#0f766e;--panel:#142136;--line:#2a3a51}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0,#183c48 0,transparent 35%),#0b1220}
+header{height:66px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#091322}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800}.mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#0f766e,#2dd4bf);display:grid;place-items:center;color:white}
+main{max-width:1440px;margin:auto;padding:22px;display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:20px}
+.panel,.previewbox,.exports{border:1px solid var(--line);background:#121e30;border-radius:16px;padding:18px}
+h1,h2,h3,p{margin-top:0}h1{font-size:21px}h2{font-size:17px}small,.muted{color:#9aabc0}.eyebrow{font-size:10px;letter-spacing:.15em;color:#5eead4;font-weight:800}
+label{display:block;font-size:12px;color:#d7e2ed;margin:12px 0;font-weight:650}input,textarea{width:100%;margin-top:6px;padding:10px 11px;border:1px solid #33465e;border-radius:8px;background:#0a1525;color:#f7fbff;font:inherit;font-size:13px}textarea{resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:9px;padding:11px 14px;background:#0f766e;color:white;font-weight:800;font-size:12px;cursor:pointer}.btn.alt{background:#1d3048;border:1px solid #3a4d67;color:#e5edf5}.btn:disabled{opacity:.4;cursor:not-allowed}
+.layout{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(300px,1.2fr);gap:14px}.card,.mini{background:#fff;color:#152237;border-radius:16px;overflow:hidden;box-shadow:0 16px 40px #0003}.card{padding:24px;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:280px}.avatar{width:82px;height:82px;border-radius:50%;background:#e2e8f0;object-fit:cover;display:grid;place-items:center;color:var(--accent);font-size:22px;font-weight:800;margin-bottom:12px}.card h2{font-size:19px;margin:0 0 5px}.card p{font-size:12px;color:#5b6a7e;margin:4px}.pill{margin-top:auto;padding-top:20px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.pill a{padding:8px 10px;border-radius:99px;border:1px solid #d2dbe5;text-decoration:none;color:#23364b;font-size:11px;font-weight:700}.pill a.primary{background:var(--accent);color:white;border-color:var(--accent)}
+.cover{height:100px;background:linear-gradient(135deg,var(--accent),#164e63);background-size:cover;background-position:center}.mini-body{padding:18px}.mini h2{font-size:22px;margin:3px 0 10px}.mini p,.mini li{font-size:12px;line-height:1.55;color:#536276}.mini h3{font-size:13px;margin:16px 0 6px}.mini ul{padding-left:20px}
+.qrs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.qr{padding:12px;background:#0c1727;border:1px solid var(--line);border-radius:12px;text-align:center}.qr img,.qr canvas{width:150px!important;height:150px!important;background:white;padding:6px;border-radius:8px;margin:8px auto}.qr p{font-size:11px;color:#9aabc0}.exports{margin-top:16px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.warning{font-size:11px;color:#fbbf24;line-height:1.5}.status{font-size:11px;color:#86efac}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:12px}.layout{grid-template-columns:1fr}.card{max-width:420px;width:100%;margin:auto}}
+@media(max-width:520px){header{padding:0 14px}.row,.qrs{grid-template-columns:1fr}.panel,.previewbox,.exports{padding:14px}}
+@media print{@page{size:A4;margin:12mm}body{background:white;color:#111}header,main{display:none!important}#printArea{display:block!important}.printcard{width:90mm;height:55mm;border:1px solid #64748b;border-radius:3mm;padding:4mm;color:#111;font-family:Arial,sans-serif;page-break-after:always}.printhead{display:flex;align-items:center;gap:4mm}.printhead img{width:16mm;height:16mm;object-fit:cover;border-radius:50%}.printhead h1{font-size:12pt;margin:0}.printcard p{font-size:7pt;margin:2mm 0}.printqrs{display:flex;gap:12mm;margin-top:7mm}.printqrs img{width:28mm;height:28mm}.printsheet{page-break-before:always;color:#111}.printsheet h1{font-size:24pt}.printsheet p,.printsheet li{font-size:10pt;line-height:1.5}}
+#printArea{display:none}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="mark">N</span><span>NexoDigital<small style="display:block;font-size:9px;letter-spacing:.15em;color:#91a7bb">STUDIO · BETA</small></span></div><span id="saveStatus" class="status">Guardado localmente</span></header>
+<main>
+<section class="panel">
+<p class="eyebrow">CREADOR DE TARJETAS DIGITALES</p><h1>Tu negocio en una tarjeta</h1><p class="muted" style="font-size:12px">Edita la tarjeta y su mini página. Los datos se guardan en este navegador.</p>
+<label>Nombre profesional o negocio<input id="name" maxlength="90" placeholder="Ej. Estudio Jurídico Rivera"></label>
+<label>Profesión o actividad<input id="role" maxlength="90" placeholder="Ej. Abogado · Derecho empresarial"></label>
+<label>Frase corta<input id="tagline" maxlength="120" placeholder="Tu frase de presentación"></label>
+<div class="row">
+<label>Teléfono<input id="phone" placeholder="+593 99 999 9999"></label>
+<label>WhatsApp<input id="wa" placeholder="593999999999"></label>
+</div>
+<label>Correo<input id="email" type="email" placeholder="hola@miempresa.com"></label>
+<label>Dirección<input id="address" maxlength="180" placeholder="Ciudad, sector y dirección"></label>
+<label>Enlace público (para el QR web)<input id="url" type="url" placeholder="https://tudominio.com/mi-negocio"></label>
+<label>Descripción<textarea id="about" rows="3" maxlength="600" placeholder="Qué haces y a quién ayudas"></textarea></label>
+<label>Servicios (uno por línea)<textarea id="services" rows="4" maxlength="700" placeholder="Servicio profesional&#10;Atención personalizada"></textarea></label>
+<label>Color principal<input id="color" type="color" value="#0f766e"></label>
+<label>Foto o logotipo<input id="logo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<label>Imagen de portada<input id="coverFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<p class="muted" style="font-size:10px">Las imágenes se reducen al cargarlas. El modo offline se prepara como un HTML autónomo con sus imágenes integradas.</p>
+</section>
+<section>
+<div class="previewbox">
+<p class="eyebrow">VISTA PREVIA</p><div class="layout">
+<article class="card"><div id="avatar" class="avatar">ND</div><h2 id="pName">Tu negocio</h2><p id="pRole">Tu profesión</p><p id="pTagline">Tu frase de presentación</p><div class="pill"><a id="call" hidden>Llamar</a><a id="whatsapp" class="primary" hidden>WhatsApp</a><a id="save" href="#" onclick="event.preventDefault();downloadVcard()">Guardar contacto</a></div></article>
+<article class="mini"><div id="cover" class="cover"></div><div class="mini-body"><p class="eyebrow" style="color:#0f766e">PRESENTACIÓN PROFESIONAL</p><h2 id="sName">Tu negocio</h2><p id="sAbout">Aquí aparecerá la presentación de tu negocio.</p><h3>Servicios</h3><ul id="sServices"><li>Agrega tus servicios</li></ul><p id="sAddress"></p><a id="siteLink" class="btn" style="display:inline-block;text-decoration:none" hidden>Abrir sitio</a></div></article>
+</div>
+<div class="qrs"><div class="qr"><strong>QR de mini página</strong><div id="webQr"></div><p>Abre la URL publicada. La primera visita necesita internet.</p><button id="webPng" class="btn alt" disabled>Descargar PNG</button></div><div class="qr"><strong>QR de contacto vCard</strong><div id="contactQr"></div><p>Guarda datos de contacto como texto, no fotos ni la miniweb.</p><button id="contactPng" class="btn alt" disabled>Descargar PNG</button></div></div>
+<p id="warning" class="warning"></p>
+</div>
+<div class="exports"><p class="eyebrow">ENTREGA AL CLIENTE</p><h2>Exportar, imprimir y compartir</h2><p class="muted" style="font-size:12px">La ficha HTML autónoma abre sin internet. El QR web necesita conexión la primera vez; el QR vCard permite compartir texto de contacto.</p><div class="actions"><button class="btn" id="offline">Descargar tarjeta offline</button><button class="btn alt" id="vcf">Descargar .vcf</button><button class="btn alt" id="print">Imprimir / Guardar PDF</button></div><p class="muted" style="font-size:10px;margin-top:12px">La impresión incluye una tarjeta de 90 × 55 mm y una ficha A4 con QR. Antes de entregar, prueba el escaneo desde otro teléfono.</p></div>
+</section>
+</main>
+<section id="printArea">
+<div class="printcard"><p>NexoDigital · Tarjeta digital</p><div class="printhead"><div id="printLogo"></div><div><h1 id="printName">Tu negocio</h1><p id="printRole"></p><p id="printPhone"></p><p id="printEmail"></p></div></div><div class="printqrs"><div id="printWeb"></div><div id="printVcard"></div></div><p id="printUrl"></p></div>
+<div class="printsheet"><h1 id="printFullName"></h1><p id="printTagline"></p><p id="printAbout"></p><h2>Servicios</h2><ul id="printServices"></ul><p id="printAddress"></p><p id="printContact"></p></div>
+</section>
+<script src="qrcode.min.js"></script>
+<script>
+'use strict';
+const KEY='nexodigital-profile-beta-v1';
+const defaults={name:'NexoDigital Demo',role:'Tarjetas digitales y mini páginas web',tagline:'Tu negocio, a un escaneo de distancia',phone:'+593 99 999 9999',wa:'593999999999',email:'hola@ejemplo.com',address:'Quito, Ecuador',url:'https://ejemplo.com/mi-negocio',about:'Presenta tus servicios y facilita que nuevos clientes contacten contigo desde una tarjeta digital.',services:'Tarjeta digital profesional\\nMini página de presentación\\nCódigo QR y contacto descargable',color:'#0f766e',logo:'',cover:''};
+let data=load(),qrCanvases={};
+function $(id){return document.getElementById(id)}
+function load(){try{return Object.assign({},defaults,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return Object.assign({},defaults)}}
+function fill(){['name','role','tagline','phone','wa','email','address','url','about','services','color'].forEach(k=>$(k).value=data[k]||'');render()}
+function vcard(){function e(v){return String(v||'').replace(/\\\\/g,'\\\\\\\\').replace(/\\r?\\n/g,'\\\\n').replace(/,/g,'\\\\,').replace(/;/g,'\\\\;')}let parts=(data.name||'Contacto').trim().split(/\\s+/),last=parts.length>1?parts.pop():'';return ['BEGIN:VCARD','VERSION:3.0','N:'+e(last)+';'+e(parts.join(' '))+';;;','FN:'+e(data.name),'TITLE:'+e(data.role),data.phone?'TEL;TYPE=CELL:'+e(data.phone):'',data.email?'EMAIL:'+e(data.email):'',data.address?'ADR;TYPE=WORK:;;'+e(data.address)+';;;;':'',data.url?'URL:'+e(data.url):'','END:VCARD'].filter(Boolean).join('\\r\\n')}
+function safeUrl(v){try{let u=new URL(v);return ['http:','https:'].includes(u.protocol)?u.href:''}catch(e){return ''}}
+function initials(){return (data.name||'ND').trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()}
+function qr(target,text,size=220){$(target).replaceChildren();new QRCode($(target),{text,width:size,height:size,correctLevel:QRCode.CorrectLevel.M});return $(target).querySelector('canvas')}
+function render(){
+ data=Object.fromEntries(['name','role','tagline','phone','wa','email','address','url','about','services','color'].map(k=>[k,$(k).value.trim()]));
+ data.logo=window.profileLogo||data.logo||'';data.cover=window.profileCover||data.cover||'';
+ document.documentElement.style.setProperty('--accent',data.color);
+ $('pName').textContent=$('sName').textContent=data.name||'Tu negocio';$('pRole').textContent=data.role||'Tu profesión';$('pTagline').textContent=data.tagline||'';$('sAbout').textContent=data.about||'';
+ $('sAddress').textContent=data.address?'📍 '+data.address:'';
+ $('sServices').replaceChildren();$('services').value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean).forEach(x=>{let li=document.createElement('li');li.textContent=x;$('sServices').appendChild(li)});
+ if(!$('sServices').children.length){let li=document.createElement('li');li.textContent='Agrega tus servicios';$('sServices').appendChild(li)}
+ let tel=data.phone.replace(/[^+\\d]/g,'');$('call').hidden=!tel;$('call').href=tel?'tel:'+tel:'#';
+ let wa=(data.wa||data.phone).replace(/\\D/g,'');$('whatsapp').hidden=!wa;$('whatsapp').href=wa?'https://wa.me/'+wa:'#';
+ let url=safeUrl(data.url);$('siteLink').hidden=!url;$('siteLink').href=url||'#';
+ if(data.logo){$('avatar').textContent='';$('avatar').style.backgroundImage='url("'+data.logo+'")';$('avatar').style.backgroundSize='cover';$('printLogo').innerHTML='<img src="'+data.logo+'" alt="">'}else{$('avatar').style.backgroundImage='';$('avatar').textContent=initials();$('printLogo').textContent=initials()}
+ $('cover').style.backgroundImage=data.cover?'url("'+data.cover+'")':'linear-gradient(135deg,'+data.color+',#164e63)';
+ $('printName').textContent=data.name;$('printRole').textContent=data.role;$('printPhone').textContent=data.phone;$('printEmail').textContent=data.email;$('printUrl').textContent=url;
+ $('printFullName').textContent=data.name;$('printTagline').textContent=data.tagline;$('printAbout').textContent=data.about;$('printAddress').textContent=data.address;$('printContact').textContent=[data.phone,data.email].filter(Boolean).join(' · ');
+ $('printServices').replaceChildren();$('services').value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean).forEach(x=>{let li=document.createElement('li');li.textContent=x;$('printServices').appendChild(li)});
+ if(url){try{qrCanvases.web=qr('webQr',url);$('webPng').disabled=false;qr('printWeb',url,160)}catch(e){$('webQr').textContent='QR no disponible'}}else{$('webQr').textContent='Añade un enlace HTTPS';$('webPng').disabled=true;$('printWeb').textContent='Añade una URL'}
+ let vc=vcard();if(new TextEncoder().encode(vc).length<=1000){try{qrCanvases.contact=qr('contactQr',vc);$('contactPng').disabled=false;qr('printVcard',vc,160);$('warning').textContent='El QR de contacto contiene una vCard de texto. La miniweb completa se entrega como archivo HTML offline.'}catch(e){$('contactPng').disabled=true}}else{$('contactQr').textContent='Demasiados datos para QR';$('contactPng').disabled=true;$('warning').textContent='El vCard supera el tamaño práctico del QR. Descarga el archivo .vcf.'}
+ try{localStorage.setItem(KEY,JSON.stringify(data));$('saveStatus').textContent='Guardado localmente'}catch(e){$('saveStatus').textContent='Almacenamiento lleno'}
+}
+function blobDownload(filename,blob){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+function downloadVcard(){blobDownload('contacto.vcf',new Blob([vcard()],{type:'text/vcard;charset=utf-8'}))}
+function downloadQr(which){let c=qrCanvases[which];if(!c)return;c.toBlob(b=>blobDownload('nexodigital-qr-'+which+'.png',b),'image/png')}
+function fileToData(file){return new Promise((resolve,reject)=>{if(!file||!/^image\\/(png|jpeg|webp)$/.test(file.type)||file.size>8*1024*1024)return reject(new Error('Usa PNG/JPG/WebP de máximo 8 MB.'));let u=URL.createObjectURL(file),im=new Image();im.onload=()=>{let scale=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);resolve(c.toDataURL('image/webp',.78))};im.onerror=reject;im.src=u})}
+$('logo').addEventListener('change',async e=>{try{window.profileLogo=await fileToData(e.target.files[0]);render()}catch(err){alert(err.message)}});
+$('coverFile').addEventListener('change',async e=>{try{window.profileCover=await fileToData(e.target.files[0]);render()}catch(err){alert(err.message)}});
+document.querySelectorAll('input:not([type=file]),textarea').forEach(el=>el.addEventListener('input',render));
+$('vcf').onclick=downloadVcard;$('save').onclick=e=>{e.preventDefault();downloadVcard()};$('webPng').onclick=()=>downloadQr('web');$('contactPng').onclick=()=>downloadQr('contact');$('print').onclick=()=>window.print();
+$('offline').onclick=async()=>{let b=$('offline');b.disabled=true;try{let lib=await fetch('./qrcode.min.js').then(r=>{if(!r.ok)throw Error('No se pudo leer el generador QR');return r.text()});let profile=JSON.stringify(data).replace(/</g,'\\\\u003c');let page='<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tarjeta '+(data.name||'')+'</title><style>body{font:16px Arial;background:#eef2f6;color:#172033;margin:0}.wrap{max-width:850px;margin:20px auto;padding:18px}.box{background:white;border-radius:16px;padding:22px;margin-bottom:14px}.hero{height:110px;background-size:cover;background-position:center}.qrs{display:flex;gap:20px;flex-wrap:wrap}.qrs canvas{width:150px;height:150px}button,a{background:'+data.color+';color:white;border:0;padding:10px 14px;border-radius:8px;text-decoration:none}@media print{@page{size:A4;margin:12mm}body{background:white}.wrap{margin:0}.box{border:1px solid #ddd;box-shadow:none}}</style><body><main class="wrap"><section class="box"><div class="hero" id="cover"></div><h1 id="n"></h1><p id="r"></p><p id="t"></p><p id="a"></p><div id="actions"></div></section><section class="box"><h2>Servicios</h2><ul id="services"></ul><p id="address"></p><div class="qrs"><div id="qrweb"></div><div id="qrvcard"></div></div><button onclick="window.print()">Imprimir / Guardar PDF</button><button id="vcf">Descargar contacto</button><p>Este archivo contiene la presentación y sus imágenes. Los enlaces externos necesitan internet.</p></section></main><script>'+lib+'<\\/script><script>const p='+profile+';const $=id=>document.getElementById(id);$("n").textContent=p.name;$("r").textContent=p.role;$("t").textContent=p.tagline;$("a").textContent=p.about;$("address").textContent=p.address;if(p.logo){let i=document.createElement("img");i.src=p.logo;i.width=90;$("n").before(i)}if(p.cover)$("cover").style.backgroundImage="url(\\\""+p.cover+"\\\")";(p.services||"").split(/\\\\r?\\\\n/).filter(Boolean).forEach(s=>{let li=document.createElement("li");li.textContent=s;$("services").append(li)});let wa=(p.wa||p.phone||"").replace(/\\\\D/g,"");if(wa){let a=document.createElement("a");a.href="https://wa.me/"+wa;a.textContent="WhatsApp";$("actions").append(a)}if(p.url){try{let u=new URL(p.url);if(["http:","https:"].includes(u.protocol))new QRCode($("qrweb"),{text:u.href,width:220,height:220})}catch(e){}}let v=["BEGIN:VCARD","VERSION:3.0","FN:"+p.name,p.phone?"TEL:"+p.phone:"",p.email?"EMAIL:"+p.email:"",p.address?"ADR:"+p.address:"","END:VCARD"].filter(Boolean).join("\\\\r\\\\n");if(new TextEncoder().encode(v).length<1000)new QRCode($("qrvcard"),{text:v,width:220,height:220});$("vcf").onclick=()=>{let a=document.createElement("a"),u=URL.createObjectURL(new Blob([v],{type:"text/vcard"}));a.href=u;a.download="contacto.vcf";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};<\\/script></body></html>';blobDownload('tarjeta-'+(data.name||'cliente').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-offline.html',new Blob([page],{type:'text/html;charset=utf-8'}));}catch(e){alert(e.message)}finally{b.disabled=false}};
+if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.warn));
+fill();
+</script>
+</body></html>

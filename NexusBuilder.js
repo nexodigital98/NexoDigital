@@ -1,122 +1,19 @@
-﻿const fs = require('fs');
-const path = require('path');
-const readline = require('readline');
-
-const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-
-console.log("=========================================");
-console.log("    NEXUS BUILDER - GENERADOR AUTOMATICO  ");
-console.log("=========================================\n");
-
-rl.question("Pega el Codigo Nexus que te envio el cliente: ", (code) => {
-    rl.close();
-
-    if (!code || !code.trim().startsWith("NEXUS-")) {
-        console.log("ERROR: Codigo invalido. Debe empezar con NEXUS-");
-        process.exit(1);
-    }
-
-    let config;
-    try {
-        const base64str = code.trim().replace("NEXUS-", "");
-        const jsonStr = Buffer.from(base64str, 'base64').toString('utf8');
-        config = JSON.parse(jsonStr);
-    } catch (e) {
-        console.log("ERROR al decodificar: " + e.message);
-        process.exit(1);
-    }
-
-    console.log("\nCodigo decodificado correctamente:");
-    console.log("- Cliente  : " + config.n);
-    console.log("- Slogan   : " + config.s);
-    console.log("- Color    : " + config.c);
-    console.log("- WhatsApp : " + (config.w || "No especificado"));
-    console.log("- Calendly : " + (config.cal || "No especificado"));
-    console.log("- Plantilla: " + config.t);
-
-    const rootDir = __dirname;
-    const sourceDir = path.join(rootDir, config.t);
-
-    if (!fs.existsSync(sourceDir)) {
-        console.log(`ERROR: La plantilla '${config.t}' no existe en la carpeta.`);
-        process.exit(1);
-    }
-
-    // Sanitize folder name: remove accents, keep only alphanumeric
-    const sanitize = str => str
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-zA-Z0-9 ]/g, "")
-        .trim()
-        .replace(/\s+/g, "_")
-        .toUpperCase();
-
-    const folderName = "CLIENTE_" + sanitize(config.n);
-    const destDir = path.join(rootDir, folderName);
-
-    // Remove existing folder if it exists (re-generation)
-    if (fs.existsSync(destDir)) {
-        fs.rmSync(destDir, { recursive: true });
-        console.log(`\nCarpeta existente reemplazada.`);
-    }
-
-    console.log(`\nGenerando sitio web en carpeta: /${folderName}...`);
-    fs.cpSync(sourceDir, destDir, { recursive: true });
-
-    // Read and patch index.html
-    const indexPath = path.join(destDir, 'index.html');
-    let html = fs.readFileSync(indexPath, 'utf8');
-
-    // 1. Inject business name into card title
-    html = html.replace(
-        /<div class="fut-name-banner">\s*<h2>.*?<\/h2>/s,
-        `<div class="fut-name-banner">\n                                    <h2>${config.n}</h2>`
-    );
-
-    // 2. Inject slogan
-    html = html.replace(
-        /<p class="card-slogan">.*?<\/p>/,
-        `<p class="card-slogan">${config.s}</p>`
-    );
-
-    // 3. Inject custom color CSS permanently BEFORE </head>
-    const colorBlock = `
-    <!-- COLORES PERSONALIZADOS: ${config.n} -->
-    <style>
-        :root {
-            --sl-gold: ${config.c} !important;
-            --sl-cyan: ${config.c} !important;
-        }
-        .sl-glow-text, .sl-system-tag { color: ${config.c} !important; }
-        .sl-btn-primary, .sl-btn-card, .sl-btn-combo { background: ${config.c} !important; border-color: ${config.c} !important; }
-        .card-corner { border-color: ${config.c} !important; }
-        .sl-skill-fill { background: ${config.c} !important; }
-    </style>
-</head>`;
-    html = html.replace('</head>', colorBlock);
-
-    // 4. Inyectar configuracion del formulario (WhatsApp y Calendly)
-    if (config.w) {
-        html = html.replace(/window\.NEXUS_FORM_CONFIG\.whatsapp\s*=\s*".*?";/g, `window.NEXUS_FORM_CONFIG.whatsapp = "${config.w}";`);
-    }
-    if (config.cal) {
-        html = html.replace(/window\.NEXUS_FORM_CONFIG\.calendly\s*=\s*".*?";/g, `window.NEXUS_FORM_CONFIG.calendly = "${config.cal}";`);
-    }
-
-    // 5. Remove simulator from final client build
-    html = html.replace(/\s*<script src="\.\.\/simulador\.js"><\/script>/g, '');
-
-    fs.writeFileSync(indexPath, html, 'utf8');
-
-    console.log("\n========================================");
-    console.log("  SITIO CREADO CON EXITO!");
-    console.log("========================================");
-    console.log(`Carpeta: ${folderName}`);
-    console.log(`\nPasos finales:`);
-    console.log(`1. Ve a la carpeta: ${folderName}\\img\\logos`);
-    console.log(`2. Reemplaza el logo con el que te mando el cliente por WhatsApp.`);
-    console.log(`3. Sube toda la carpeta al servidor.`);
-    console.log(`\nListo! En menos de 1 minuto la web esta lista.\n`);
-});
-
-
+/**
+ * NexoBuilder seguro — genera sitios estáticos independientes.
+ * Uso: node NexusBuilder.js (requiere un código NEXUS- Base64 JSON)
+ */
+'use strict';
+const fs=require('fs');
+const path=require('path');
+const readline=require('readline');
+const ROOT=__dirname;
+const ALLOWED=new Set(['Abogado','AcademiaIdiomas','AgenciaDeSeguros','AgenciaMarketing','AgenciaViajes','AgenteInmobiliario','AiresAcondicionados','AsesorFinanciero','AutoraSordociega','CamarasSeguridad','Carpintero','ConsultorEmpresarial','DELIFROZEN','DanielaBohorquezArquitecta','Dentista','DoctoresEspecialistas','Economista','EnfermerasCuidados','EscuelaManejo','EstudioYoga','FotografoBodas','FrigorificoBuffet','GimnasioEntrenador','Influencer','LimpiezaHogar','MecanicaAutomotriz','Nineras','Nutricionista','OntanedaAuditors','OrganizadorEventos','PeluqueriaSalonBelleza','PsicologoTerapeuta','Quiropractico','ReparacionCelulares','Restaurante','SpaDermocosmiatra','TallerMotos','TecnicoComputadoras','Tecont','Veterinaria']);
+function text(v,label,max,required=false){if(typeof v!=='string')throw Error(label+' debe ser texto');const s=v.replace(/[\u0000-\u001f\u007f]/g,'').trim();if(required&&!s)throw Error(label+' es obligatorio');if(s.length>max)throw Error(label+' supera el límite de '+max+' caracteres');return s}
+function url(v,label){const s=text(v,label,300);if(!s)return '';const u=new URL(s);if(u.protocol!=='https:')throw Error(label+' debe usar HTTPS');return u.href}
+function safePath(p){const a=path.resolve(ROOT,p);if(!a.startsWith(ROOT+path.sep))throw Error('Ruta fuera del proyecto');return a}
+function slug(s){return text(s,'Nombre',70,true).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9 -]/g,'').trim().replace(/\s+/g,'_').toUpperCase()||'CLIENTE'}
+function parse(code){const s=String(code||'').trim();if(!s.startsWith('NEXUS-'))throw Error('Código debe iniciar con NEXUS-');const raw=s.slice(6);if(!/^[A-Za-z0-9+/]+={0,2}$/.test(raw))throw Error('Base64 inválido');const c=JSON.parse(Buffer.from(raw,'base64').toString('utf8'));if(!c||Array.isArray(c)||typeof c!=='object')throw Error('Configuración inválida');const v={n:text(c.n,'Nombre',80,true),s:text(c.s||'Presentación profesional',140),c:text(c.c||'#0F766E','Color',7),w:text(c.w||'','WhatsApp',18).replace(/\D/g,''),cal:url(c.cal||'','Calendly'),t:text(c.t,'Plantilla',60,true)};if(!/^#[0-9a-f]{6}$/i.test(v.c))throw Error('Color hexadecimal inválido');if(v.w&&(v.w.length<7||v.w.length>15))throw Error('WhatsApp debe tener entre 7 y 15 dígitos');if(!ALLOWED.has(v.t))throw Error('Plantilla no autorizada');return v}
+function files(dir,prefix=''){let out=[];for(const e of fs.readdirSync(dir,{withFileTypes:true})){if(['admin','.git','node_modules'].includes(e.name))continue;const abs=path.join(dir,e.name),rel=prefix?prefix+'/'+e.name:e.name;if(e.isSymbolicLink())continue;if(e.isDirectory())out=out.concat(files(abs,rel));else if(e.isFile())out.push('./'+rel.replace(/\\/g,'/'))}return out}
+function patchHtml(file,c){let h=fs.readFileSync(file,'utf8');h=h.replace(/<script\s+src=["']\.\.\/nexus-cms\.js["']\s*><\/script>/gi,'<script src="nexus-cms.js"></script>').replace(/<script\s+src=["']\.\.\/formulario\.js["']\s*><\/script>/gi,'<script src="formulario.js"></script>');h=h.replace(/window\.NEXUS_FORM_CONFIG\.whatsapp\s*=\s*["'][^"']*["'];/g,'window.NEXUS_FORM_CONFIG.whatsapp = '+JSON.stringify(c.w)+';');h=h.replace(/window\.NEXUS_FORM_CONFIG\.calendly\s*=\s*["'][^"']*["'];/g,'window.NEXUS_FORM_CONFIG.calendly = '+JSON.stringify(c.cal)+';');fs.writeFileSync(file,h,'utf8')}
+function main(){const rl=readline.createInterface({input:process.stdin,output:process.stdout});console.log('NEXODIGITAL — GENERADOR DE CLIENTES');rl.question('Código NEXUS-: ',input=>{rl.close();try{const c=parse(input),src=safePath(c.t);if(!fs.existsSync(src)||!fs.statSync(src).isDirectory())throw Error('Plantilla no encontrada');let dest=safePath('CLIENTE_'+slug(c.n));if(fs.existsSync(dest))throw Error('El destino ya existe. No se sobrescribió ningún cliente.');fs.cpSync(src,dest,{recursive:true,errorOnExist:true,filter:p=>!['admin','.git','node_modules'].includes(path.basename(p))});for(const f of ['nexus-cms.js','formulario.js']){const from=path.join(ROOT,f);if(!fs.existsSync(from))throw Error('Falta '+f);fs.copyFileSync(from,path.join(dest,f))}const index=path.join(dest,'index.html');if(!fs.existsSync(index))throw Error('La plantilla no contiene index.html');patchHtml(index,c);fs.mkdirSync(path.join(dest,'data'),{recursive:true});fs.writeFileSync(path.join(dest,'data','content.json'),JSON.stringify({schemaVersion:1,tema:{color_primario:c.c},textos:{card_name:c.n,card_slogan:c.s,empresa_nombre:c.n},redes:{whatsapp:c.w},secciones:['sec-servicios','sec-perfil','sec-precios','sec-ubicacion','sec-faq','sec-cta']},null,2),'utf8');const manifest=path.join(dest,'manifest.json');if(fs.existsSync(manifest)){try{const m=JSON.parse(fs.readFileSync(manifest,'utf8'));m.name=c.n;m.short_name=c.n.slice(0,24);m.description=c.s;fs.writeFileSync(manifest,JSON.stringify(m,null,2),'utf8')}catch(e){console.warn('Manifest no se pudo personalizar:',e.message)}}const assets=['./','./index.html',...files(dest)];const cache='nexo-'+path.basename(dest).toLowerCase()+'-v1';const sw='const CACHE='+JSON.stringify(cache)+';const ASSETS='+JSON.stringify([...new Set(assets)])+';self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>Promise.all(ASSETS.map(a=>c.add(a).catch(()=>null)))).then(()=>self.skipWaiting())));self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("nexo-")&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;const u=new URL(e.request.url);if(u.origin!==self.location.origin)return;e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(r=>{if(r.ok)caches.open(CACHE).then(c=>c.put(e.request,r.clone()));return r}).catch(()=>caches.match("./index.html")))))});';fs.writeFileSync(path.join(dest,'sw.js'),sw,'utf8');fs.writeFileSync(path.join(dest,'ENTREGA.txt'),'NexoDigital — entrega de cliente\n\n1. Publicar esta carpeta en un hosting HTTPS.\n2. Abrir la web una vez con conexión para guardar recursos offline.\n3. Compartir el enlace/QR web y un contacto vCard.\n4. Los servicios externos (WhatsApp, mapas, redes) requieren internet.\n5. El QR de URL no contiene la miniweb completa.\n','utf8');console.log('Sitio creado: '+path.relative(ROOT,dest));console.log('Revisa el contenido, prueba QR y abre la página una vez online para precargarla.')}catch(e){console.error('ERROR: '+e.message);process.exitCode=1}})}
+main();
