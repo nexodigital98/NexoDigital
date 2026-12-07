@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createProfile,normalizeProfile,validateProfile,toVCard,safeHttpUrl,slugify,defaultBlock,TEMPLATES,DESIGNS} from "../core.mjs";
+test("incluye las 40 plantillas heredadas y el preset general",()=>{const legacy=TEMPLATES.filter(x=>x.id!=="general");assert.equal(legacy.length,40);assert.equal(new Set(legacy.map(x=>x.id)).size,40)});
+test("admite tres estilos visuales y normaliza valores desconocidos",()=>{const p=createProfile();p.design="editorial";assert.equal(normalizeProfile(p).design,"editorial");p.design="unknown";assert.equal(normalizeProfile(p).design,"modern");assert.equal(DESIGNS.length,3)});
+test("crea un perfil con bloques base válidos",()=>{const p=createProfile("Abogado");assert.equal(p.templateId,"Abogado");assert.equal(p.role,"Abogado");assert.equal(validateProfile(p).valid,true);assert.equal(p.sections.length,4)});
+test("rechaza perfiles o bloques inválidos",()=>{assert.throws(()=>normalizeProfile(null));assert.throws(()=>normalizeProfile({templateId:"general",sections:[{type:"<script>"}]}));assert.throws(()=>normalizeProfile({templateId:"general",sections:Array.from({length:25},()=>defaultBlock("about"))}))});
+test("normaliza texto y elimina caracteres de control",()=>{const p=createProfile();p.name="  Ana\u0000 Rivera  ";p.sections[0].text="<script>alert(1)</script>";const n=normalizeProfile(p);assert.equal(n.name,"Ana Rivera");assert.equal(n.sections[0].text,"<script>alert(1)</script>")});
+test("solo permite protocolos HTTP y HTTPS",()=>{assert.equal(safeHttpUrl("javascript:alert(1)"),"");assert.equal(safeHttpUrl("data:text/html,test"),"");assert.equal(safeHttpUrl("https://example.com"),"https://example.com/")});
+test("valida WhatsApp, correo y URLs de redes",()=>{const p=createProfile();p.whatsapp="12";p.email="correo-invalido";assert.equal(validateProfile(p).valid,false);p.whatsapp="593999000000";p.email="ok@ejemplo.com";p.instagram="javascript:alert(1)";assert.equal(validateProfile(p).valid,false);p.instagram="https://instagram.com/ejemplo";assert.equal(validateProfile(p).valid,true)});
+test("genera vCard escapando delimitadores",()=>{const p=createProfile();p.name="Ana; Rivera";p.phone="+593 999 000 000";const v=toVCard(p);assert.match(v,/FN:Ana\\; Rivera/);assert.match(v,/BEGIN:VCARD/);assert.match(v,/END:VCARD/)});
+test("crea slugs sin símbolos",()=>assert.equal(slugify("José & María / Loja"),"jose-maria-loja"));

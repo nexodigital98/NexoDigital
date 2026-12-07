@@ -1,341 +1,105 @@
 /**
- * NEXUS CMS - Motor Dinámico para Plantillas NexoDigital
- * Soporta: live preview via postMessage + carga desde content.json
- * v4.0 — Color total de tarjeta + contraste automático de texto
+ * NEXUS CMS — compatible con las 40 plantillas originales.
+ * Live preview + content.json + tema + textos especiales + imágenes + redes + secciones.
+ * Todos los valores variables se validan antes de aplicarse al DOM.
  */
-
-// ── LIVE PREVIEW desde el panel Admin ────────────────────────────────────
-window.addEventListener('message', (event) => {
-    if (event.data && event.data.type === 'nexus-preview') {
-        applyData(event.data.content);
-    }
+(function(){
+'use strict';
+const SECTION_IDS=new Set(['sec-faq','sec-precios','sec-servicios','sec-perfil','sec-ubicacion','sec-cta','sec-galeria','sec-catalogo','sec-equipo','sec-horarios','sec-testimonios']);
+const SOCIALS=[{id:'whatsapp',icon:'fa-whatsapp'},{id:'facebook',icon:'fa-facebook-f'},{id:'instagram',icon:'fa-instagram'},{id:'tiktok',icon:'fa-tiktok'},{id:'linkedin',icon:'fa-linkedin-in'}];
+function isObject(value){return value!==null&&typeof value==='object'&&!Array.isArray(value)}
+function safeText(value,max=2000){return String(value==null?'':value).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').slice(0,max)}
+function validHex(value,fallback){return /^#[0-9a-f]{6}$/i.test(String(value||''))?value:fallback}
+function safeUrl(value){try{const url=new URL(String(value||''),location.href);return ['https:','http:'].includes(url.protocol)?url.href:''}catch{return ''}}
+function safeImage(value){const raw=String(value||'').trim();if(/^data:image\/(png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(raw)||/^blob:/i.test(raw))return raw;return safeUrl(raw)}
+function cssImage(value){const url=safeImage(value);return url?'url('+JSON.stringify(url)+')':'none'}
+window.addEventListener('message',event=>{
+ if(event.origin!==location.origin||event.source!==window.parent)return;
+ if(!isObject(event.data)||event.data.type!=='nexus-preview'||!isObject(event.data.content))return;
+ applyData(event.data.content);
 });
-
-// ── CARGA INICIAL desde content.json ─────────────────────────────────────
-document.addEventListener('DOMContentLoaded', async () => {
-    try {
-        const response = await fetch('data/content.json');
-        if (!response.ok) return;
-        const data = await response.json();
-        applyData(data);
-    } catch (e) { /* usa valores estáticos del HTML */ }
+document.addEventListener('DOMContentLoaded',async()=>{
+ try{const response=await fetch('data/content.json',{cache:'no-store'});if(!response.ok)return;const data=await response.json();if(isObject(data))applyData(data)}
+ catch(error){console.warn('Nexo CMS: se usan los valores estáticos del HTML.',error)}
 });
-
-// ── APLICAR DATOS AL DOM ──────────────────────────────────────────────────
-function applyData(data) {
-    if (!data) return;
-    if (data.tema)     applyTema(data.tema);
-    if (data.textos)   applyTextos(data.textos);
-    if (data.imagenes) applyImagenes(data.imagenes);
-    if (data.redes)    applyRedes(data.redes);
-    if (data.secciones && Array.isArray(data.secciones)) applySections(data.secciones);
+function applyData(data){
+ if(!isObject(data))return;
+ if(isObject(data.tema))applyTema(data.tema);
+ if(isObject(data.textos))applyTextos(data.textos);
+ if(isObject(data.imagenes))applyImagenes(data.imagenes);
+ if(isObject(data.redes))applyRedes(data.redes);
+ if(Array.isArray(data.secciones))applySections(data.secciones);
 }
-
-// ── 1. COLORES ────────────────────────────────────────────────────────────
-function applyTema(tema) {
-    const hexWeb  = tema.color_web  || tema.color_primario || '#00E5FF';
-    const hexCard = tema.color_card || tema.color_primario || '#00E5FF';
-    const rgbWeb  = hexToRgb(hexWeb);
-    const rgbCard = hexToRgb(hexCard);
-    const textColor = getContrastColor(hexCard); // blanco o negro según el color
-
-    document.getElementById('nexus-color-override')?.remove();
-
-    const s = document.createElement('style');
-    s.id = 'nexus-color-override';
-    s.innerHTML = `
-        /* ── COLOR WEB (navbar, botones, landing) ── */
-        :root {
-            --sl-gold:        ${hexWeb} !important;
-            --sl-gold-dim:    ${darken(hexWeb, 20)} !important;
-            --sl-gold-glow:   rgba(${rgbWeb}, 0.4) !important;
-            --sl-cyan:        ${hexWeb} !important;
-            --sl-purple:      ${hexWeb} !important;
-            --sl-purple2:     ${darken(hexWeb, 20)} !important;
-            --sl-violet:      ${hexWeb} !important;
-            --sl-violet-glow: rgba(${rgbWeb}, 0.35) !important;
-        }
-        .sl-nav-cta           { color: ${hexWeb} !important; border-color: ${hexWeb} !important; }
-        .sl-nav-cta:hover     { background: ${hexWeb} !important; color: #000 !important; }
-        .sl-nav-links a:hover { color: ${hexWeb} !important; }
-        .sl-glow-text         { color: ${hexWeb} !important; text-shadow: 0 0 20px rgba(${rgbWeb}, 0.6) !important; }
-        [style*="var(--sl-gold)"] { color: ${hexWeb} !important; }
-        [style*="sl-gold"]        { color: ${hexWeb} !important; }
-        [style*="border-left: 4px solid var(--sl-gold)"] { border-left-color: ${hexWeb} !important; }
-
-        /* ══════════════════════════════════════════════════
-           COLOR TARJETA — TODO el color es el elegido
-           No quedan colores dorados ni azules hardcodeados
-        ══════════════════════════════════════════════════ */
-
-        /* Borde exterior y glow de la tarjeta */
-        .fut-card-body {
-            border-color: ${hexCard} !important;
-            box-shadow:
-                0 0 18px rgba(${rgbCard}, 0.55),
-                0 0 50px rgba(${rgbCard}, 0.22),
-                inset 0 0 30px rgba(${rgbCard}, 0.07) !important;
-        }
-
-        /* Esquinas decorativas */
-        .card-corner::before,
-        .card-corner::after {
-            background: linear-gradient(135deg, ${hexCard}, ${darken(hexCard, 25)}) !important;
-        }
-
-        /* Banner del nombre — fondo translúcido del color elegido */
-        .fut-name-banner {
-            border-top:    1px solid rgba(${rgbCard}, 0.85) !important;
-            border-bottom: 1px solid rgba(${rgbCard}, 0.85) !important;
-            background:    rgba(${rgbCard}, 0.10) !important;
-        }
-
-        /* Nombre y cargo — contraste automático blanco/negro */
-        .fut-name-banner h2,
-        .fut-name-banner h3,
-        .card-name,
-        [data-cms-text="card_nombre"],
-        [data-cms-text="card_titulo"] {
-            color: ${textColor} !important;
-            text-shadow: 0 0 14px rgba(${rgbCard}, 0.75) !important;
-        }
-
-        /* Slogan debajo del nombre */
-        .card-slogan,
-        [data-cms-text="card_slogan"] {
-            color: ${textColor} !important;
-            opacity: 0.85 !important;
-        }
-
-        /* Línea divisora */
-        .fut-divider {
-            background: linear-gradient(90deg, transparent, ${hexCard}, transparent) !important;
-        }
-
-        /* Iconos de redes sociales */
-        .social-btn {
-            border-color: rgba(${rgbCard}, 0.45) !important;
-            color: ${hexCard} !important;
-        }
-        .social-btn:hover {
-            background:   rgba(${rgbCard}, 0.22) !important;
-            border-color: ${hexCard} !important;
-            color:        ${hexCard} !important;
-            box-shadow:   0 5px 18px rgba(${rgbCard}, 0.45) !important;
-        }
-
-        /* Botón "Más Información / Flip" */
-        .btn-flip {
-            border-color: rgba(${rgbCard}, 0.6) !important;
-            color:        ${hexCard} !important;
-            box-shadow:   0 0 12px rgba(${rgbCard}, 0.2) !important;
-        }
-        .btn-flip:hover {
-            background:  rgba(${rgbCard}, 0.18) !important;
-            box-shadow:  0 0 22px rgba(${rgbCard}, 0.55) !important;
-        }
-
-        /* Círculo inferior de iniciales */
-        .bottom-rating-circle {
-            background:   linear-gradient(135deg, rgba(${rgbCard}, 0.30), rgba(${rgbCard}, 0.12)) !important;
-            border-color: rgba(${rgbCard}, 0.6) !important;
-            color:        ${hexCard} !important;
-        }
-
-        /* Efecto shimmer/brillo interno */
-        .shimmer-layer {
-            background: linear-gradient(
-                90deg,
-                transparent 0%,
-                rgba(${rgbCard}, 0.18) 50%,
-                transparent 100%
-            ) !important;
-        }
-
-        /* Línea decorativa card-gold2 */
-        .card-gold2 { background: ${hexCard} !important; }
-
-        /* Botón flotante "Ver Tarjeta" */
-        .btn-floating-card       { border-color: ${hexCard} !important; color: ${hexCard} !important; }
-        .btn-floating-card:hover { background:   ${hexCard} !important; color: #000 !important; }
-    `;
-    document.head.appendChild(s);
-
-    // Fondo de la tarjeta (color sólido)
-    if (tema.card_bg_color) {
-        const cardScreen = document.getElementById('card-screen');
-        if (cardScreen) cardScreen.style.background = tema.card_bg_color;
-    }
-    // Fondo de la tarjeta (imagen)
-    if (tema.card_bg_image) {
-        const cardScreen = document.getElementById('card-screen');
-        if (cardScreen) {
-            cardScreen.style.backgroundImage = `url(${tema.card_bg_image})`;
-            cardScreen.style.backgroundSize = 'cover';
-            cardScreen.style.backgroundPosition = 'center';
-        }
-    }
+function applyTema(tema){
+ const hexWeb=validHex(tema.color_web||tema.color_primario,'#00E5FF');
+ const hexCard=validHex(tema.color_card||tema.color_primario,'#00E5FF');
+ const rgbWeb=hexToRgb(hexWeb),rgbCard=hexToRgb(hexCard),textColor=getContrastColor(hexCard);
+ document.getElementById('nexus-color-override')?.remove();
+ const style=document.createElement('style');style.id='nexus-color-override';
+ style.textContent=[
+ ':root{--sl-gold:'+hexWeb+'!important;--sl-gold-dim:'+darken(hexWeb,20)+'!important;--sl-gold-glow:rgba('+rgbWeb+',.4)!important;--sl-cyan:'+hexWeb+'!important;--sl-purple:'+hexWeb+'!important;--sl-purple2:'+darken(hexWeb,20)+'!important;--sl-violet:'+hexWeb+'!important;--sl-violet-glow:rgba('+rgbWeb+',.35)!important}',
+ '.sl-nav-cta{color:'+hexWeb+'!important;border-color:'+hexWeb+'!important}.sl-nav-cta:hover{background:'+hexWeb+'!important;color:#000!important}.sl-nav-links a:hover{color:'+hexWeb+'!important}.sl-glow-text{color:'+hexWeb+'!important;text-shadow:0 0 20px rgba('+rgbWeb+',.6)!important}',
+ '[style*="var(--sl-gold)"],[style*="sl-gold"]{color:'+hexWeb+'!important}',
+ '.fut-card-body{border-color:'+hexCard+'!important;box-shadow:0 0 18px rgba('+rgbCard+',.55),0 0 50px rgba('+rgbCard+',.22),inset 0 0 30px rgba('+rgbCard+',.07)!important}',
+ '.card-corner:before,.card-corner:after{background:linear-gradient(135deg,'+hexCard+','+darken(hexCard,25)+')!important}',
+ '.fut-name-banner{border-top:1px solid rgba('+rgbCard+',.85)!important;border-bottom:1px solid rgba('+rgbCard+',.85)!important;background:rgba('+rgbCard+',.10)!important}',
+ '.fut-name-banner h2,.fut-name-banner h3,.card-name,[data-cms-text="card_nombre"],[data-cms-text="card_titulo"]{color:'+textColor+'!important;text-shadow:0 0 14px rgba('+rgbCard+',.75)!important}',
+ '.card-slogan,[data-cms-text="card_slogan"]{color:'+textColor+'!important;opacity:.85!important}',
+ '.fut-divider{background:linear-gradient(90deg,transparent,'+hexCard+',transparent)!important}',
+ '.social-btn{border-color:rgba('+rgbCard+',.45)!important;color:'+hexCard+'!important}.social-btn:hover{background:rgba('+rgbCard+',.22)!important;border-color:'+hexCard+'!important;color:'+hexCard+'!important;box-shadow:0 5px 18px rgba('+rgbCard+',.45)!important}',
+ '.btn-flip{border-color:rgba('+rgbCard+',.6)!important;color:'+hexCard+'!important;box-shadow:0 0 12px rgba('+rgbCard+',.2)!important}.btn-flip:hover{background:rgba('+rgbCard+',.18)!important;box-shadow:0 0 22px rgba('+rgbCard+',.55)!important}',
+ '.bottom-rating-circle{background:linear-gradient(135deg,rgba('+rgbCard+',.30),rgba('+rgbCard+',.12))!important;border-color:rgba('+rgbCard+',.6)!important;color:'+hexCard+'!important}',
+ '.shimmer-layer{background:linear-gradient(90deg,transparent 0%,rgba('+rgbCard+',.18) 50%,transparent 100%)!important}',
+ '.card-gold2{background:'+hexCard+'!important}.btn-floating-card{border-color:'+hexCard+'!important;color:'+hexCard+'!important}.btn-floating-card:hover{background:'+hexCard+'!important;color:#000!important}'
+ ].join('\n');
+ document.head.appendChild(style);
+ const screen=document.getElementById('card-screen');
+ if(screen&&/^#[0-9a-f]{6}$/i.test(String(tema.card_bg_color||'')))screen.style.background=tema.card_bg_color;
+ if(screen&&tema.card_bg_image){const image=cssImage(tema.card_bg_image);if(image!=='none'){screen.style.backgroundImage=image;screen.style.backgroundSize='cover';screen.style.backgroundPosition='center'}}
 }
-
-// ── 2. TEXTOS ─────────────────────────────────────────────────────────────
-function applyTextos(textos) {
-    for (const [key, value] of Object.entries(textos)) {
-        if (!value && value !== 0) continue;
-        document.querySelectorAll(`[data-cms-text="${key}"]`).forEach(el => {
-            el.textContent = value;
-        });
-        document.querySelectorAll(`[data-cms-href="${key}"]`).forEach(el => {
-            el.href = value;
-        });
-        document.querySelectorAll(`[data-cms-iframe="${key}"]`).forEach(el => {
-            el.src = `https://maps.google.com/maps?q=${encodeURIComponent(value)}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
-        });
-    }
-
-    if (textos.empresa_nombre) {
-        document.querySelectorAll('[data-cms-text="empresa_nombre"]').forEach(el => {
-            el.textContent = textos.empresa_nombre;
-        });
-    }
-
-    if (textos.card_initials) {
-        document.querySelectorAll('[data-cms-text="card_initials"], .bottom-rating-circle').forEach(el => {
-            if (el.children.length === 0) el.textContent = textos.card_initials;
-        });
-    }
-
-    if (textos.hero_title) {
-        document.querySelectorAll('[data-cms-text="hero_title"]').forEach(el => {
-            el.textContent = textos.hero_title;
-        });
-    }
-
-    if (textos.hero_title_highlight) {
-        document.querySelectorAll('[data-cms-text="hero_title_highlight"]').forEach(el => {
-            el.textContent = textos.hero_title_highlight;
-        });
-    }
-
-    if (textos.hero_title_end) {
-        document.querySelectorAll('[data-cms-text="hero_title_end"]').forEach(el => {
-            el.textContent = textos.hero_title_end;
-        });
-    }
-
-    if (textos.hero_desc) {
-        document.querySelectorAll('[data-cms-text="hero_desc"]').forEach(el => {
-            el.textContent = textos.hero_desc;
-        });
-    }
-
-    if (textos.btn_cta) {
-        document.querySelectorAll('[data-cms-text="btn_cta"]').forEach(el => {
-            el.textContent = textos.btn_cta;
-        });
-    }
-
-    if (textos.stat1_num)   document.querySelectorAll('[data-cms-text="stat1_num"]').forEach(el   => el.textContent = textos.stat1_num);
-    if (textos.stat1_label) document.querySelectorAll('[data-cms-text="stat1_label"]').forEach(el => el.textContent = textos.stat1_label);
-    if (textos.stat2_num)   document.querySelectorAll('[data-cms-text="stat2_num"]').forEach(el   => el.textContent = textos.stat2_num);
-    if (textos.stat2_label) document.querySelectorAll('[data-cms-text="stat2_label"]').forEach(el => el.textContent = textos.stat2_label);
+function applyTextos(textos){
+ for(const [key,value] of Object.entries(textos)){
+  if(!/^[a-zA-Z0-9_-]{1,80}$/.test(key)||value===null||value===undefined||value==='')continue;
+  const text=safeText(value,2500);
+  document.querySelectorAll('[data-cms-text="'+key+'"]').forEach(el=>{el.textContent=text});
+  document.querySelectorAll('[data-cms-href="'+key+'"]').forEach(el=>{const url=safeUrl(value);if(url){el.href=url;el.rel='noopener noreferrer'}else el.removeAttribute('href')});
+  document.querySelectorAll('[data-cms-iframe="'+key+'"]').forEach(el=>{el.src='https://maps.google.com/maps?q='+encodeURIComponent(text.slice(0,250))+'&t=&z=14&ie=UTF8&iwloc=&output=embed'});
+ }
+ if(textos.card_initials)document.querySelectorAll('[data-cms-text="card_initials"],.bottom-rating-circle').forEach(el=>{if(el.children.length===0)el.textContent=safeText(textos.card_initials,40)});
+ ['empresa_nombre','hero_title','hero_title_highlight','hero_title_end','hero_desc','btn_cta','stat1_num','stat1_label','stat2_num','stat2_label'].forEach(key=>{
+  if(textos[key]===undefined||textos[key]===null)return;
+  document.querySelectorAll('[data-cms-text="'+key+'"]').forEach(el=>{el.textContent=safeText(textos[key],1000)});
+ });
 }
-
-// ── 3. IMÁGENES ───────────────────────────────────────────────────────────
-function applyImagenes(imagenes) {
-    if (imagenes.logo) {
-        document.querySelectorAll('[data-cms-img="logo"], .card-logo, .sl-logo-img').forEach(el => {
-            el.src = imagenes.logo;
-        });
-    }
-    if (imagenes.hero_image) {
-        document.querySelectorAll('[data-cms-img="hero_image"], .sl-team-img').forEach(el => {
-            el.src = imagenes.hero_image;
-        });
-    }
-    if (imagenes.card_bg) {
-        const cardScreen = document.getElementById('card-screen');
-        if (cardScreen) {
-            cardScreen.style.backgroundImage = `url(${imagenes.card_bg})`;
-            cardScreen.style.backgroundSize = 'cover';
-            cardScreen.style.backgroundPosition = 'center';
-        }
-    }
+function applyImagenes(imagenes){
+ const logo=safeImage(imagenes.logo),hero=safeImage(imagenes.hero_image);
+ if(logo)document.querySelectorAll('[data-cms-img="logo"],.card-logo,.sl-logo-img').forEach(el=>{el.src=logo});
+ if(hero)document.querySelectorAll('[data-cms-img="hero_image"],.sl-team-img').forEach(el=>{el.src=hero});
+ const bg=safeImage(imagenes.card_bg),screen=document.getElementById('card-screen');
+ if(bg&&screen){screen.style.backgroundImage=cssImage(bg);screen.style.backgroundSize='cover';screen.style.backgroundPosition='center'}
 }
-
-// ── 4. REDES SOCIALES ─────────────────────────────────────────────────────
-function applyRedes(redes) {
-    const REDES_CFG = [
-        { id:'whatsapp',  icon:'fa-whatsapp',    buildUrl: v => v.startsWith('http') ? v : `https://wa.me/${v.replace(/\D/g,'')}` },
-        { id:'facebook',  icon:'fa-facebook-f',  buildUrl: v => v },
-        { id:'instagram', icon:'fa-instagram',   buildUrl: v => v },
-        { id:'tiktok',    icon:'fa-tiktok',      buildUrl: v => v },
-        { id:'linkedin',  icon:'fa-linkedin-in', buildUrl: v => v },
-    ];
-
-    const active = REDES_CFG.filter(r => redes[r.id]);
-
-    const cardSocials = document.querySelector('.card-socials');
-    if (cardSocials) {
-        cardSocials.innerHTML = active.map(r =>
-            `<a href="${r.buildUrl(redes[r.id])}" target="_blank" class="social-btn" aria-label="${r.id}">
-                <i class="fab ${r.icon}"></i></a>`
-        ).join('');
-    }
-
-    const footerSocials = document.querySelector('.sl-footer-socials');
-    if (footerSocials) {
-        footerSocials.innerHTML = active.map(r =>
-            `<a href="${r.buildUrl(redes[r.id])}" target="_blank" aria-label="${r.id}">
-                <i class="fab ${r.icon}"></i></a>`
-        ).join('');
-    }
-
-    if (redes.whatsapp) {
-        const waUrl = `https://wa.me/${redes.whatsapp.replace(/\D/g,'')}`;
-        document.querySelectorAll('a[href*="wa.me"]').forEach(el => { el.href = waUrl; });
-    }
+function socialUrl(id,value){
+ const raw=String(value||'').trim();if(!raw)return '';
+ if(id==='whatsapp'){if(/^https?:\/\//i.test(raw))return safeUrl(raw);const digits=raw.replace(/\D/g,'');return digits.length>=7&&digits.length<=15?'https://wa.me/'+digits:''}
+ return safeUrl(raw);
 }
-
-// ── 5. ORDEN Y VISIBILIDAD DE SECCIONES ──────────────────────────────────
-function applySections(secciones) {
-    const landing = document.getElementById('landing-screen');
-    if (!landing) return;
-    const footer = landing.querySelector('footer, .sl-footer');
-    const allSecs = Array.from(landing.querySelectorAll('section[id^="sec-"]'));
-    allSecs.forEach(s => { s.style.display = 'none'; });
-    secciones.forEach(secId => {
-        const sec = allSecs.find(s => s.id === secId);
-        if (sec) {
-            sec.style.display = '';
-            footer ? landing.insertBefore(sec, footer) : landing.appendChild(sec);
-        }
-    });
+function applyRedes(redes){
+ const active=SOCIALS.map(item=>({id:item.id,icon:item.icon,url:socialUrl(item.id,redes[item.id])})).filter(item=>item.url);
+ [['.card-socials','social-btn'],['.sl-footer-socials','footer-social-link']].forEach(([selector,className])=>{
+  const box=document.querySelector(selector);if(!box)return;box.replaceChildren();
+  active.forEach(item=>{const anchor=document.createElement('a'),icon=document.createElement('i');anchor.href=item.url;anchor.target='_blank';anchor.rel='noopener noreferrer';anchor.className=className;anchor.setAttribute('aria-label',item.id);icon.className='fab '+item.icon;anchor.appendChild(icon);box.appendChild(anchor)});
+ });
+ const wa=socialUrl('whatsapp',redes.whatsapp);
+ if(wa)document.querySelectorAll('a[href*="wa.me"]').forEach(el=>{el.href=wa;el.target='_blank';el.rel='noopener noreferrer'});
 }
-
-// ── HELPERS ───────────────────────────────────────────────────────────────
-function hexToRgb(hex) {
-    const r = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-    return r ? `${parseInt(r[1],16)}, ${parseInt(r[2],16)}, ${parseInt(r[3],16)}` : '0, 229, 255';
+function applySections(secciones){
+ const landing=document.getElementById('landing-screen');if(!landing)return;
+ const footer=landing.querySelector('footer,.sl-footer'),all=Array.from(landing.querySelectorAll('section[id^="sec-"]'));
+ all.forEach(section=>{section.style.display='none'});
+ const seen=new Set();
+ secciones.forEach(id=>{if(typeof id!=='string'||!SECTION_IDS.has(id)||seen.has(id))return;seen.add(id);const section=all.find(item=>item.id===id);if(!section)return;section.style.display='';footer?landing.insertBefore(section,footer):landing.appendChild(section)});
 }
-
-function darken(hex, amount) {
-    const r = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-    if (!r) return hex;
-    const d = v => Math.max(0, Math.min(255, parseInt(v,16) - amount));
-    return `#${d(r[1]).toString(16).padStart(2,'0')}${d(r[2]).toString(16).padStart(2,'0')}${d(r[3]).toString(16).padStart(2,'0')}`;
-}
-
-/**
- * Devuelve '#ffffff' (blanco) o '#000000' (negro) según el color de fondo
- * para garantizar el mejor contraste posible en los textos de la tarjeta.
- */
-function getContrastColor(hex) {
-    const r = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-    if (!r) return '#ffffff';
-    const R = parseInt(r[1], 16);
-    const G = parseInt(r[2], 16);
-    const B = parseInt(r[3], 16);
-    // Fórmula de luminancia perceptual (WCAG)
-    const luminance = (0.299 * R + 0.587 * G + 0.114 * B) / 255;
-    return luminance > 0.55 ? '#000000' : '#ffffff';
-}
+function hexToRgb(hex){const match=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);return match?parseInt(match[1],16)+', '+parseInt(match[2],16)+', '+parseInt(match[3],16):'0, 229, 255'}
+function darken(hex,amount){const match=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);if(!match)return '#000000';const d=x=>Math.max(0,Math.min(255,parseInt(x,16)-amount));return '#'+d(match[1]).toString(16).padStart(2,'0')+d(match[2]).toString(16).padStart(2,'0')+d(match[3]).toString(16).padStart(2,'0')}
+function getContrastColor(hex){const match=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);if(!match)return '#ffffff';const r=parseInt(match[1],16),g=parseInt(match[2],16),b=parseInt(match[3],16),luminance=(.299*r+.587*g+.114*b)/255;return luminance>.55?'#000000':'#ffffff'}
+})();

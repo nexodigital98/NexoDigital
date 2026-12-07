@@ -1,0 +1,33 @@
+# NexoDigital
+
+NexoDigital es un sistema de tarjetas digitales profesionales con mini páginas de presentación. Las carpetas de especialidades existentes se conservan como plantillas HTML independientes; el nuevo NexoDigital Studio incorpora un motor común para editar proyectos y exportarlos.
+
+## Studio beta
+
+Abre la carpeta NexoDigitalStudio desde un servidor HTTPS o localhost (no desde file://). Permite:
+- Elegir uno de los 40 sectores existentes o comenzar con un perfil general.
+- Importar textos, servicios, color y redes desde el data/content.json heredado y abrir el diseño HTML original como referencia.
+- Editar identidad, contacto, galería, bloques y su orden.
+- Escoger estilos visuales moderno, corporativo o editorial.
+- Guardar varios proyectos localmente con IndexedDB y respaldo en localStorage.
+- Generar QR de URL, QR vCard, VCF, HTML autónomo offline y formatos imprimibles.
+
+El Studio es local-first: los proyectos quedan en el navegador y dispositivo donde se editan. Todavía no hay cuentas, sincronización en nube, publicación automática ni pagos.
+
+## Generador de clientes
+
+NexusBuilder.js crea una carpeta independiente con plantilla, CMS y formulario locales, offline-assets.json, manifiesto y Service Worker por cliente. Se ejecuta con Node.js desde la raíz y solicita el código heredado NEXUS-.
+
+El código NEXUS- sigue siendo Base64 y sirve únicamente como formato de configuración; no es un mecanismo de autenticación, firma digital ni autorización.
+
+## Pruebas y auditoría
+
+Con Node.js 20 o superior:
+- npm test ejecuta pruebas del Studio, exportador, importación heredada, generador y compatibilidad del CMS/formulario.
+- npm run audit:templates revisa la estructura de las 40 plantillas heredadas.
+
+GitHub Actions ejecuta ambos comandos en cada push a main o ramas feature/** y en Pull Requests hacia main.
+
+## Alcance fuera de esta entrega
+
+La fase 5 (cuentas, API, persistencia multiusuario, publicación automática, dominios, cobros y analítica) está separada para una etapa posterior.

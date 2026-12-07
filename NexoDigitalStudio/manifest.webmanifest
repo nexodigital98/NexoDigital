@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "NexoDigital Studio",
+  "short_name": "Nexo Studio",
+  "description": "Creador de tarjetas digitales, miniwebs, códigos QR y fichas imprimibles.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a1321",
+  "theme_color": "#0b1220",
+  "lang": "es",
+  "categories": ["business", "productivity"]
+}
