@@ -32,3 +32,5 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.topbar{height:6
 .mini-page-preview.design-editorial .mini-tagline{background:#f5efe4;color:#5f4c3d;text-align:center;font-family:Georgia,serif;font-size:15px}
 .mini-page-preview.design-editorial .site-section{border-radius:0;background:transparent;box-shadow:none;border-bottom:1px solid #d7c9b7;padding:20px 4px}
 .mini-page-preview.design-editorial .section-title{border:0;padding:0;color:#544435;font-family:Georgia,serif;font-size:20px}
+
+.history-controls{display:flex;gap:6px;align-items:center}.history-controls .button{padding:8px 10px;font-size:10px}@media(max-width:600px){.history-controls .button{padding:7px 8px}}

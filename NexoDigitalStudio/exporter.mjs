@@ -8,6 +8,7 @@ function actionLinks(profile){
  if(wa)links.push('<a href="https://wa.me/'+wa+'">WhatsApp</a>');
  if(profile.phone)links.push('<a href="tel:'+escapeHtml(profile.phone.replace(/[^+\d]/g,""))+'">Llamar</a>');
  if(profile.email)links.push('<a href="mailto:'+escapeHtml(profile.email)+'">Correo</a>');
+ for(const key of ["facebook","instagram","tiktok","linkedin"])if(profile[key]){const social=safeHttpUrl(profile[key]);if(social)links.push('<a href="'+escapeHtml(social)+'" target="_blank" rel="noopener noreferrer">'+key+'</a>')}
  const url=safeHttpUrl(profile.publicUrl);if(url)links.push('<a href="'+escapeHtml(url)+'">Página web</a>');
  return links.join("");
 }

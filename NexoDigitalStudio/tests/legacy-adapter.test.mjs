@@ -7,7 +7,7 @@ test("importa identidad, servicios y redes de una plantilla antigua",()=>{
  const migrated=applyLegacyPreset(profile,{
   tema:{color_primario:"#123456"},
   textos:{card_name:"Estudio Rivera",card_slogan:"Abogados asociados",hero_title:"Defensa profesional",hero_desc:"Asesoría cercana."},
-  redes:{whatsapp:"593999111222"},
+  redes:{whatsapp:"593999111222",facebook:"https://facebook.com/estudio",instagram:"https://instagram.com/estudio",tiktok:"https://tiktok.com/@estudio",linkedin:"https://linkedin.com/company/estudio"},
   serv1_name:"Derecho civil",serv1_desc:"Asesoría y representación.",
   secciones:["sec-servicios","sec-faq","sec-ubicacion"]
  });
@@ -15,6 +15,10 @@ test("importa identidad, servicios y redes de una plantilla antigua",()=>{
  assert.equal(migrated.role,"Abogados asociados");
  assert.equal(migrated.color,"#123456");
  assert.equal(migrated.whatsapp,"593999111222");
+ assert.equal(migrated.facebook,"https://facebook.com/estudio");
+ assert.equal(migrated.instagram,"https://instagram.com/estudio");
+ assert.equal(migrated.tiktok,"https://tiktok.com/@estudio");
+ assert.equal(migrated.linkedin,"https://linkedin.com/company/estudio");
  const services=migrated.sections.find(x=>x.type==="services");
  assert.ok(services.items.some(x=>x.includes("Derecho civil")));
  assert.ok(migrated.sections.some(x=>x.type==="faq"));

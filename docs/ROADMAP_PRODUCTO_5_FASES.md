@@ -45,12 +45,14 @@ Implementado:
 - Añadir, editar, ocultar, duplicar, eliminar y ordenar bloques por arrastre o controles.
 - Vista previa en vivo de tarjeta y miniweb con selector móvil/escritorio.
 - Tres estilos visuales: moderno, corporativo y editorial.
+- Enlaces de Facebook, Instagram, TikTok y LinkedIn con validación, mostrados en tarjeta, miniweb y HTML offline.
+- Deshacer/rehacer con Ctrl+Z / Ctrl+Y e historial limitado a 60 estados.
 - Autoguardado local con IndexedDB y fallback localStorage.
 - Validación previa a exportar y límites de imagen/proyecto.
 
 Pendiente:
-- Historial de versiones/undo-redo y restauración de snapshots.
 - Edición inline directa sobre la previsualización y controles de diseño más avanzados.
+- Pruebas de usabilidad y accesibilidad con clientes.
 - Pruebas de accesibilidad y usabilidad con clientes.
 
 ### Fase 4 — Offline, QR e impresión

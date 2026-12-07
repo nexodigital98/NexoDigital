@@ -45,6 +45,10 @@ export function applyLegacyPreset(profile,payload){
  const color=first(payload.tema,["color_primario","color_web","color_card"],7)||first(source,["color_primario","color"],7);
  const whatsapp=first(payload.redes,["whatsapp"],24)||first(source,["whatsapp","telefono_whatsapp"],24);
  const email=first(payload.redes,["email"],180)||first(source,["email","correo"],180);
+ const facebook=first(payload.redes,["facebook"],500)||first(source,["facebook"],500);
+ const instagram=first(payload.redes,["instagram"],500)||first(source,["instagram"],500);
+ const tiktok=first(payload.redes,["tiktok"],500)||first(source,["tiktok"],500);
+ const linkedin=first(payload.redes,["linkedin"],500)||first(source,["linkedin"],500);
  const phone=first(source,["telefono","phone","tel"],40);
  const address=first(source,["direccion","address","ubicacion"],240);
  const url=first(source,["website","sitio_web","publicUrl","url"],1000);
@@ -55,6 +59,10 @@ export function applyLegacyPreset(profile,payload){
  if(/^#[0-9a-f]{6}$/i.test(color))profile.color=color;
  if(whatsapp)profile.whatsapp=whatsapp.replace(/\D/g,"").slice(0,18);
  if(email)profile.email=email;
+ if(safeHttpUrl(facebook))profile.facebook=safeHttpUrl(facebook);
+ if(safeHttpUrl(instagram))profile.instagram=safeHttpUrl(instagram);
+ if(safeHttpUrl(tiktok))profile.tiktok=safeHttpUrl(tiktok);
+ if(safeHttpUrl(linkedin))profile.linkedin=safeHttpUrl(linkedin);
  if(phone)profile.phone=phone;
  if(address)profile.address=address;
  if(safeHttpUrl(url))profile.publicUrl=safeHttpUrl(url);

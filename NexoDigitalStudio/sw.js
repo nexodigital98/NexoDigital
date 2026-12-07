@@ -1,5 +1,5 @@
 const CACHE_NAME="nexodigital-studio-v3";
-const CORE_ASSETS=["./","./index.html","./studio.css","./core.mjs","./legacy-adapter.mjs","./render.mjs","./site-content.mjs","./site-utils.mjs","./store.mjs","./exporter.mjs","./editor.mjs","./qrcode.min.js","./manifest.webmanifest","./sw.js"];
+const CORE_ASSETS=["./","./index.html","./studio.css","./core.mjs","./legacy-adapter.mjs","./history.mjs","./render.mjs","./site-content.mjs","./site-utils.mjs","./store.mjs","./exporter.mjs","./editor.mjs","./qrcode.min.js","./manifest.webmanifest","./sw.js"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE_NAME);await cache.addAll(CORE_ASSETS);await self.skipWaiting()})()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key.startsWith("nexodigital-studio-")&&key!==CACHE_NAME).map(key=>caches.delete(key)));await self.clients.claim()})()));
 self.addEventListener("fetch",event=>{

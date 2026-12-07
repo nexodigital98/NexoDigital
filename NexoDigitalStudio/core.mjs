@@ -94,7 +94,7 @@ export function defaultBlock(type){
 }
 export function createProfile(templateId="general"){
  const template=TEMPLATES.find(x=>x.id===templateId)||TEMPLATES[0];
- return {schemaVersion:SCHEMA_VERSION,id:createId("client"),templateId:template.id,name:"Mi negocio",role:template.role,design:"modern",tagline:"Una presentación profesional, clara y cercana.",publicUrl:"",phone:"",whatsapp:"",email:"",address:"",about:"Cuéntales a tus clientes qué haces y cómo puedes ayudarles.",color:template.color,logo:"",cover:"",gallery:[],sections:STARTER.map(x=>({id:createId(),type:x.type,visible:true,title:x.title,text:x.text,items:[...x.items]})),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+ return {schemaVersion:SCHEMA_VERSION,id:createId("client"),templateId:template.id,name:"Mi negocio",role:template.role,design:"modern",facebook:"",instagram:"",tiktok:"",linkedin:"",tagline:"Una presentación profesional, clara y cercana.",publicUrl:"",phone:"",whatsapp:"",email:"",address:"",about:"Cuéntales a tus clientes qué haces y cómo puedes ayudarles.",color:template.color,logo:"",cover:"",gallery:[],sections:STARTER.map(x=>({id:createId(),type:x.type,visible:true,title:x.title,text:x.text,items:[...x.items]})),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
 }
 function normalizeImage(value){
  const raw=cleanText(value,MAX_IMAGE_BYTES*2);if(!raw)return "";
@@ -104,7 +104,7 @@ function normalizeImage(value){
 export function normalizeProfile(input){
  if(!input||typeof input!=="object"||Array.isArray(input))throw new Error("El proyecto debe ser un objeto JSON.");
  const base=createProfile(TEMPLATES.some(x=>x.id===input.templateId)?input.templateId:"general");
- ["name","role","tagline","publicUrl","phone","whatsapp","email","address","about"].forEach(key=>base[key]=cleanText(input[key],key==="about"?1600:1000));
+ ["name","role","tagline","publicUrl","phone","whatsapp","email","address","about","facebook","instagram","tiktok","linkedin"].forEach(key=>base[key]=cleanText(input[key],key==="about"?1600:1000));
  base.id=cleanText(input.id,80)||base.id;
  base.templateId=TEMPLATES.some(x=>x.id===input.templateId)?input.templateId:"general";
  base.design=DESIGNS.some(x=>x.id===input.design)?input.design:"modern";
@@ -128,6 +128,7 @@ export function validateProfile(profile){
  if(!/^#[0-9a-f]{6}$/i.test(profile.color||""))errors.push("El color debe ser hexadecimal de seis caracteres.");
  if(profile.publicUrl&&(!safeHttpUrl(profile.publicUrl)||!/^https:\/\//i.test(profile.publicUrl)))errors.push("La URL pública debe comenzar por https://.");
  if(profile.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email))errors.push("El correo no tiene un formato válido.");
+ for(const key of ["facebook","instagram","tiktok","linkedin"])if(profile[key]&&!safeHttpUrl(profile[key]))errors.push("El enlace "+key+" debe ser una URL HTTP o HTTPS válida.");
  if(profile.whatsapp&&!/^\d{7,15}$/.test(String(profile.whatsapp).replace(/\D/g,"")))errors.push("WhatsApp debe tener entre 7 y 15 dígitos con código de país.");
  if(!profile.publicUrl)warnings.push("Añade una URL pública HTTPS para generar el QR web.");
  if(!profile.phone&&!profile.whatsapp&&!profile.email)warnings.push("Añade al menos un canal de contacto.");

@@ -1,46 +1,48 @@
 # NexoDigital Studio — fases 1–4 (beta técnica)
 
-Studio es un editor local-first para tarjetas digitales y mini páginas de presentación. Mantiene las 40 plantillas HTML originales, permite importar parte de su contenido y ofrece un motor compartido con bloques editables.
+Editor local-first para tarjetas digitales y mini páginas profesionales. Conserva las 40 plantillas HTML originales e importa sus datos comunes a un motor compartido.
 
 ## Ejecutar
-Sirve la carpeta NexoDigitalStudio/ desde HTTPS o localhost. Los módulos ES y el Service Worker requieren un origen seguro; no abras la aplicación desde file://.
+Sirve NexoDigitalStudio/ desde HTTPS o localhost. Los módulos ES y el Service Worker necesitan un origen seguro; file:// no es compatible con PWA.
 
 ## Incluye
-- Biblioteca de los 40 sectores actuales más un perfil general.
-- Importación de nombre, profesión, descripción, servicios, color, WhatsApp y secciones conocidas desde data/content.json heredado.
-- Enlace para abrir el HTML original como referencia. El editor común no recrea exactamente el diseño antiguo: importa datos al renderer nuevo.
+- Biblioteca con los 40 sectores actuales más un perfil general.
+- Importar nombre, profesión, descripción, servicios, color, WhatsApp y redes desde data/content.json heredado.
+- Abrir el HTML original como referencia. El motor nuevo no reproduce automáticamente cada layout antiguo: importa los datos comunes a bloques nuevos.
 - Edición de identidad, contacto, logo, portada y galería.
+- Enlaces de Facebook, Instagram, TikTok y LinkedIn con validación de URL.
 - Bloques de presentación, servicios, nosotros, galería, catálogo, testimonios, horarios, ubicación, FAQ y contacto.
 - Añadir, editar, ocultar, duplicar, eliminar y reordenar bloques.
 - Tres estilos visuales: moderno, corporativo y editorial.
-- Vista previa de tarjeta y miniweb; controles móvil/escritorio.
+- Vista previa de tarjeta/miniweb, con selector móvil/escritorio.
+- Deshacer/Rehacer (Ctrl+Z / Ctrl+Y) con historial local limitado a 60 estados.
 - Varios proyectos locales mediante IndexedDB, con respaldo en localStorage.
-- Importación y exportación JSON.
+- Importación/exportación JSON.
 - QR web (URL), QR vCard (contacto), PNG y VCF.
-- HTML autónomo con textos, imágenes raster locales y códigos QR integrados.
+- HTML autónomo con textos, imágenes raster locales y QR integrados.
 - Impresión de tarjeta 90 × 55 mm y ficha A4.
 - PWA del editor para reabrirlo sin conexión tras la primera carga online.
 
 ## Modo offline y QR
-- El QR web contiene una URL. Un teléfono que la escanea por primera vez necesita internet para descargar la página.
-- El QR vCard contiene información de contacto; no contiene fotos ni la miniweb.
-- El HTML autónomo contiene los datos, imágenes locales y QR para abrir la presentación sin conexión.
-- Las imágenes externas no se incorporan a la copia HTML offline; el editor lo advierte.
+- El QR web contiene una URL; la primera apertura remota necesita internet.
+- El QR vCard contiene datos de contacto, no fotos ni la miniweb.
+- El HTML autónomo conserva datos, imágenes locales y QR para abrir la presentación sin conexión.
+- Imágenes externas se omiten del HTML offline y el editor avisa.
 - WhatsApp, mapas, correo, redes, calendarios y formularios remotos necesitan internet.
-- El Service Worker necesita HTTPS o localhost y una primera visita online.
+- El Service Worker requiere HTTPS/localhost y una primera visita online.
 
 ## Datos y respaldo
-Los proyectos se guardan en el navegador/dispositivo donde se crean. No hay cuentas, base de datos remota ni sincronización entre dispositivos. Exporta el proyecto JSON periódicamente para mantener una copia editable.
+Los proyectos se guardan en el navegador/dispositivo donde se editan. No hay cuentas, sincronización cloud ni base de datos remota. Exporta JSON periódicamente para guardar una copia editable.
 
 ## Impresión
-Hay formatos CSS para tarjeta 90 × 55 mm y ficha A4. El tamaño final depende del navegador, los márgenes, la escala de impresión y el equipo. Antes de entregar, imprime una muestra real y confirma que el QR se escanea desde otro teléfono.
+Los estilos preparan tarjeta 90 × 55 mm y ficha A4. El tamaño final depende del navegador, márgenes, escala e impresora. Imprime una muestra real y verifica el QR desde otro teléfono antes de hacer tiradas.
 
 ## Pruebas
-Desde la raíz del repositorio:
+Desde la raíz:
 - npm test
 - npm run audit:templates
 
-GitHub Actions ejecuta ambas comprobaciones en pushes a main y ramas feature/**, y en Pull Requests hacia main.
+GitHub Actions ejecuta ambas comprobaciones en pushes y Pull Requests.
 
-## Fuera del alcance de esta beta
-La fase 5 sigue separada: autenticación, roles, persistencia multiusuario, publicación automática, dominios personalizados, suscripciones, pagos y analítica aún no están implementados.
+## Fuera de esta beta
+La fase 5 (autenticación, cuentas, sincronización nube, publicación automática, dominios, suscripciones, pagos y analítica) no está implementada.

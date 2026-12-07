@@ -2,9 +2,11 @@ import {TEMPLATES,BLOCK_TYPES,createProfile,defaultBlock,normalizeProfile,valida
 import {renderCard,renderMiniPage,renderPrintable} from "./render.mjs";
 import {saveProfile,getProfile,listProfiles,deleteProfile} from "./store.mjs";
 import {buildOfflineHtml,buildProjectJson,buildVCardFile} from "./exporter.mjs";
+import {createHistory} from "./history.mjs";
 import {loadLegacyPreset,applyLegacyPreset} from "./legacy-adapter.mjs";
 const $=id=>document.getElementById(id);
-let profile=createProfile("general"),saveTimer=null,qrCodes={web:"",contact:""},dirty=false;
+let profile=createProfile("general"),saveTimer=null,historyTimer=null,qrCodes={web:"",contact:""},dirty=false;
+const history=createHistory(profile,60);
 function node(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el}
 function option(value,label){const el=node("option","",label);el.value=value;return el}
 function download(filename,blob){const url=URL.createObjectURL(blob),a=node("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
@@ -14,10 +16,20 @@ function textInput(value,placeholder="",max=240){const input=node("input","field
 function textArea(value,placeholder="",rows=3,max=1600){const input=node("textarea","field-control");input.value=value||"";input.placeholder=placeholder;input.rows=rows;input.maxLength=max;return input}
 function setStatus(text,state="saved"){$("saveStatus").textContent=text;$("saveStatus").dataset.state=state}
 function showMessage(message,type="info"){const box=$("message");box.textContent=message;box.dataset.type=type;box.hidden=false;clearTimeout(showMessage.timer);showMessage.timer=setTimeout(()=>box.hidden=true,6000)}
-function markDirty(){dirty=true;setStatus("Cambios sin guardar","dirty");clearTimeout(saveTimer);saveTimer=setTimeout(saveCurrent,500)}
+function updateHistoryButtons(){$("undo").disabled=!history.canUndo();$("redo").disabled=!history.canRedo()}
+function recordHistory(){clearTimeout(historyTimer);historyTimer=setTimeout(()=>{history.push(profile);updateHistoryButtons()},350)}
+function markDirty(){dirty=true;setStatus("Cambios sin guardar","dirty");recordHistory();clearTimeout(saveTimer);saveTimer=setTimeout(saveCurrent,500)}
+async function restoreHistory(direction){
+ clearTimeout(historyTimer);
+ const restored=direction==="undo"?history.undo():history.redo();
+ if(!restored)return;
+ profile=normalizeProfile(restored);dirty=true;populateFields();renderPreview();updateHistoryButtons();
+ setStatus(direction==="undo"?"Cambio deshecho":"Cambio rehecho","dirty");
+ await saveCurrent();
+}
 async function saveCurrent(){profile.updatedAt=new Date().toISOString();try{await saveProfile(profile);dirty=false;setStatus("Guardado en este dispositivo","saved");await refreshProfileList()}catch(error){setStatus("No se pudo guardar localmente","error");showMessage(error.message,"error")}}
 async function refreshProfileList(){const profiles=await listProfiles(),select=$("profileSelect"),current=profile.id;select.replaceChildren(option("","Selecciona una tarjeta"));profiles.forEach(p=>select.append(option(p.id,[p.name||"Sin nombre",p.role||"Sin actividad"].join(" · "))));select.value=current}
-function populateFields(){["name","role","tagline","publicUrl","phone","whatsapp","email","address","about"].forEach(key=>$(key).value=profile[key]||"");$("color").value=profile.color;$("template").value=profile.templateId;$("design").value=profile.design;$("logoName").textContent=profile.logo?"Logotipo cargado":"Sin logotipo";$("coverName").textContent=profile.cover?"Portada cargada":"Sin portada";$("galleryCount").textContent=profile.gallery.length+" / "+MAX_GALLERY+" fotografías";const legacy=$("legacyPreview");legacy.hidden=profile.templateId==="general";legacy.href="../"+encodeURIComponent(profile.templateId)+"/index.html"}
+function populateFields(){["name","role","tagline","publicUrl","phone","whatsapp","email","facebook","instagram","tiktok","linkedin","address","about"].forEach(key=>$(key).value=profile[key]||"");$("color").value=profile.color;$("template").value=profile.templateId;$("design").value=profile.design;$("logoName").textContent=profile.logo?"Logotipo cargado":"Sin logotipo";$("coverName").textContent=profile.cover?"Portada cargada":"Sin portada";$("galleryCount").textContent=profile.gallery.length+" / "+MAX_GALLERY+" fotografías";const legacy=$("legacyPreview");legacy.hidden=profile.templateId==="general";legacy.href="../"+encodeURIComponent(profile.templateId)+"/index.html"}
 function renderPreview(){renderCard($("cardPreview"),profile);renderMiniPage($("pagePreview"),profile);updateQr();renderPrintable($("printPreview"),profile,qrCodes);updateValidation();renderBlocks();renderGalleryList()}
 function renderAll(){populateFields();renderPreview()}
 function generateQr(target,value){const wrap=$(target);wrap.replaceChildren();if(!value){wrap.append(node("p","qr-placeholder","Añade la información necesaria para generar este QR."));return ""}try{new QRCode(wrap,{text:value,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});const canvas=wrap.querySelector("canvas");if(canvas)return canvas.toDataURL("image/png");const image=wrap.querySelector("img");return image?image.src:""}catch(error){wrap.append(node("p","qr-placeholder","No se pudo generar el código. Reduce los datos."));return ""}}
@@ -54,18 +66,18 @@ function renderBlocks(){
 function moveBlock(from,to){if(from<0||to<0||from>=profile.sections.length||to>=profile.sections.length||from===to)return;const [block]=profile.sections.splice(from,1);profile.sections.splice(to,0,block);markDirty();renderPreview()}
 function addBlock(type){if(profile.sections.length>=24)return showMessage("Máximo 24 bloques.","error");profile.sections.push(defaultBlock(type));markDirty();renderPreview()}
 async function handleImage(fieldName,event){const file=event.target.files[0];if(!file)return;try{profile[fieldName]=await imageDataUrl(file);$(fieldName==="logo"?"logoName":"coverName").textContent=file.name;markDirty();renderPreview()}catch(error){showMessage(error.message,"error")}event.target.value=""}
-async function importProject(file){if(file.size>MAX_PROFILE_BYTES)throw new Error("El proyecto supera 20 MB.");const imported=normalizeProfile(JSON.parse(await file.text()));imported.id=createId("client");profile=imported;dirty=true;populateFields();renderPreview();await saveCurrent();showMessage("Proyecto importado y guardado en este dispositivo.","success")}
-function wireFields(){["name","role","tagline","publicUrl","phone","whatsapp","email","address","about","color"].forEach(key=>$(key).addEventListener("input",()=>{profile[key]=$(key).value.trim();markDirty();renderPreview()}));$("design").addEventListener("change",()=>{profile.design=$("design").value;markDirty();renderPreview()});
+async function importProject(file){if(file.size>MAX_PROFILE_BYTES)throw new Error("El proyecto supera 20 MB.");const imported=normalizeProfile(JSON.parse(await file.text()));imported.id=createId("client");profile=imported;history.reset(profile);dirty=true;populateFields();renderPreview();updateHistoryButtons();await saveCurrent();showMessage("Proyecto importado y guardado en este dispositivo.","success")}
+function wireFields(){["name","role","tagline","publicUrl","phone","whatsapp","email","facebook","instagram","tiktok","linkedin","address","about","color"].forEach(key=>$(key).addEventListener("input",()=>{profile[key]=$(key).value.trim();markDirty();renderPreview()}));$("design").addEventListener("change",()=>{profile.design=$("design").value;markDirty();renderPreview()});
  $("template").addEventListener("change",()=>{const template=TEMPLATES.find(x=>x.id===$("template").value);if(!template)return;profile.templateId=template.id;profile.role=template.role;profile.color=template.color;$("role").value=template.role;$("color").value=template.color;markDirty();renderPreview()});$("logoFile").addEventListener("change",e=>handleImage("logo",e));$("coverFile").addEventListener("change",e=>handleImage("cover",e));$("galleryFiles").addEventListener("change",async event=>{const files=[...event.target.files].slice(0,MAX_GALLERY-profile.gallery.length);try{for(const file of files)profile.gallery.push({id:createId("img"),name:file.name.replace(/\.[^.]+$/,"").slice(0,80),src:await imageDataUrl(file)});markDirty();renderPreview()}catch(error){showMessage(error.message,"error")}event.target.value=""})}
 async function importLegacy(){
  if(profile.templateId==="general")return showMessage("Selecciona una de las 40 plantillas existentes.","error");
- try{const payload=await loadLegacyPreset(profile.templateId);profile=applyLegacyPreset(profile,payload);dirty=true;populateFields();renderPreview();await saveCurrent();showMessage("Contenido de la plantilla "+profile.templateId+" importado. Revisa datos y enlaces antes de publicar.","success")}
+ try{const payload=await loadLegacyPreset(profile.templateId);profile=applyLegacyPreset(profile,payload);history.reset(profile);dirty=true;populateFields();renderPreview();updateHistoryButtons();await saveCurrent();showMessage("Contenido de la plantilla "+profile.templateId+" importado. Revisa datos y enlaces antes de publicar.","success")}
  catch(error){showMessage("No se pudo importar la plantilla: "+error.message,"error")}
 }
-async function newProfile(){if(dirty)await saveCurrent();profile=createProfile($("template").value||"general");dirty=true;populateFields();renderPreview();await saveCurrent()}
-async function cloneProfile(){const clone=normalizeProfile(profile);clone.id=createId("client");clone.name=(clone.name||"Tarjeta")+" (copia)";clone.createdAt=new Date().toISOString();profile=clone;dirty=true;populateFields();renderPreview();await saveCurrent()}
-async function removeProfile(){if(!confirm("¿Eliminar esta tarjeta guardada en este dispositivo?"))return;await deleteProfile(profile.id);profile=createProfile("general");dirty=true;populateFields();renderPreview();await saveCurrent()}
-async function selectProfile(){if(dirty)await saveCurrent();const next=await getProfile($("profileSelect").value);if(next){profile=normalizeProfile(next);dirty=false;populateFields();renderPreview();setStatus("Proyecto cargado")}}
+async function newProfile(){if(dirty)await saveCurrent();profile=createProfile($("template").value||"general");history.reset(profile);dirty=true;populateFields();renderPreview();updateHistoryButtons();await saveCurrent()}
+async function cloneProfile(){const clone=normalizeProfile(profile);clone.id=createId("client");clone.name=(clone.name||"Tarjeta")+" (copia)";clone.createdAt=new Date().toISOString();profile=clone;history.reset(profile);dirty=true;populateFields();renderPreview();updateHistoryButtons();await saveCurrent()}
+async function removeProfile(){if(!confirm("¿Eliminar esta tarjeta guardada en este dispositivo?"))return;await deleteProfile(profile.id);profile=createProfile("general");history.reset(profile);dirty=true;populateFields();renderPreview();updateHistoryButtons();await saveCurrent()}
+async function selectProfile(){if(dirty)await saveCurrent();const next=await getProfile($("profileSelect").value);if(next){profile=normalizeProfile(next);history.reset(profile);dirty=false;populateFields();renderPreview();updateHistoryButtons();setStatus("Proyecto cargado")}}
 function downloadQr(key){const data=qrCodes[key];if(!data)return;fetch(data).then(r=>r.blob()).then(blob=>download("qr-"+key+"-"+profile.name+".png",blob)).catch(error=>showMessage(error.message,"error"))}
 function print(mode){document.body.dataset.printMode=mode;window.print()}
 function switchPreview(which){$("cardPreview").hidden=which!=="card";$("pagePreview").hidden=which!=="page";$("viewCard").classList.toggle("active",which==="card");$("viewPage").classList.toggle("active",which==="page")}
@@ -76,6 +88,7 @@ async function init(){
  BLOCK_TYPES.forEach(block=>$("blockType").append(option(block.type,block.label)));
  wireFields();
  $("newProfile").addEventListener("click",newProfile);$("cloneProfile").addEventListener("click",cloneProfile);$("deleteProfile").addEventListener("click",removeProfile);$("profileSelect").addEventListener("change",selectProfile);
+ $("undo").addEventListener("click",()=>restoreHistory("undo"));$("redo").addEventListener("click",()=>restoreHistory("redo"));
  $("addBlock").addEventListener("click",()=>addBlock($("blockType").value));$("importLegacy").addEventListener("click",importLegacy);$("saveNow").addEventListener("click",saveCurrent);$("includeQrContact").addEventListener("change",()=>{updateQr();renderPrintable($("printPreview"),profile,qrCodes)});
  $("downloadVcard").addEventListener("click",()=>download("contacto-"+profile.name+".vcf",buildVCardFile(profile)));
  $("exportOffline").addEventListener("click",()=>{const result=validateProfile(profile);if(!result.valid)return showMessage(result.errors.join(" "),"error");const output=buildOfflineHtml(profile,qrCodes);download(output.filename,new Blob([output.html],{type:"text/html;charset=utf-8"}))});
@@ -84,7 +97,15 @@ async function init(){
  $("downloadWebQr").addEventListener("click",()=>downloadQr("web"));$("downloadContactQr").addEventListener("click",()=>downloadQr("contact"));$("printCard").addEventListener("click",()=>print("card"));$("printSheet").addEventListener("click",()=>print("sheet"));
  $("viewCard").addEventListener("click",()=>switchPreview("card"));$("viewPage").addEventListener("click",()=>switchPreview("page"));$("deviceMobile").addEventListener("click",()=>setDevice("mobile"));$("deviceDesktop").addEventListener("click",()=>setDevice("desktop"));
  const profiles=await listProfiles();if(profiles.length)profile=normalizeProfile(profiles[0]);else profile=createProfile("general");
- populateFields();await refreshProfileList();renderPreview();setStatus("Listo para editar");
+ history.reset(profile);populateFields();await refreshProfileList();renderPreview();updateHistoryButtons();setStatus("Listo para editar");
 }
 window.addEventListener("afterprint",()=>delete document.body.dataset.printMode);
+document.addEventListener("keydown",event=>{
+ if(!(event.ctrlKey||event.metaKey)||event.altKey)return;
+ const target=event.target;
+ if(target&&(/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)||target.isContentEditable))return;
+ const key=event.key.toLowerCase();
+ if(key==="z"&&!event.shiftKey){event.preventDefault();restoreHistory("undo")}
+ else if(key==="y"||(key==="z"&&event.shiftKey)){event.preventDefault();restoreHistory("redo")}
+});
 init().catch(error=>showMessage(error.message,"error"));

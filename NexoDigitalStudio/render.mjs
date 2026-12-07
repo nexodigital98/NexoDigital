@@ -21,6 +21,7 @@ function sectionElement(profile,block){
   if(wa){const a=make("a","action-button action-primary","WhatsApp");a.href="https://wa.me/"+wa;actions.append(a)}
   if(profile.phone){const a=make("a","action-button","Llamar");a.href="tel:"+profile.phone.replace(/[^+\d]/g,"");actions.append(a)}
   if(profile.email){const a=make("a","action-button","Enviar correo");a.href="mailto:"+profile.email;actions.append(a)}
+  [["facebook","Facebook"],["instagram","Instagram"],["tiktok","TikTok"],["linkedin","LinkedIn"]].forEach(([key,label])=>{const a=safeLink(profile[key],label,"action-button");if(a)actions.append(a)});
   section.append(actions);
  }
  return section;
@@ -38,6 +39,8 @@ export function renderCard(root,profile){
  if(wa){const a=make("a","card-action action-primary","WhatsApp");a.href="https://wa.me/"+wa;actions.append(a)}
  if(profile.phone){const a=make("a","card-action","Llamar");a.href="tel:"+profile.phone.replace(/[^+\d]/g,"");actions.append(a)}
  if(profile.email){const a=make("a","card-action","Correo");a.href="mailto:"+profile.email;actions.append(a)}
+ const socials=[["facebook","Facebook"],["instagram","Instagram"],["tiktok","TikTok"],["linkedin","LinkedIn"]];
+ socials.forEach(([key,label])=>{const a=safeLink(profile[key],label,"card-action");if(a)actions.append(a)});
  card.append(top,identity,actions);root.append(card);return card;
 }
 export function renderMiniPage(root,profile){
