@@ -21,6 +21,7 @@ export const TEMPLATES=[
 {id:"AgenciaDeSeguros",label:"Seguros",group:"Negocios",color:"#397bb0",role:"Asesor de seguros"},
 {id:"AsesorFinanciero",label:"Asesoría financiera",group:"Profesionales",color:"#548b78",role:"Asesor financiero"},
 {id:"Economista",label:"Economía y consultoría",group:"Profesionales",color:"#397bb0",role:"Economista"},
+{id:"ConsultorEmpresarial",label:"Consultoría empresarial",group:"Profesionales",color:"#397bb0",role:"Consultor empresarial"},
 {id:"OntanedaAuditors",label:"Auditoría y contabilidad",group:"Negocios",color:"#397bb0",role:"Auditor"},
 {id:"Tecont",label:"Servicios tecnológicos",group:"Tecnología",color:"#0f8f9d",role:"Consultor tecnológico"},
 {id:"AgenciaMarketing",label:"Agencia de marketing",group:"Negocios",color:"#ae3e67",role:"Agencia de marketing"},
@@ -123,7 +124,7 @@ export function validateProfile(profile){
  const errors=[],warnings=[];
  if(!cleanText(profile.name,100))errors.push("Falta el nombre del profesional o negocio.");
  if(!/^#[0-9a-f]{6}$/i.test(profile.color||""))errors.push("El color debe ser hexadecimal de seis caracteres.");
- if(profile.publicUrl&&!safeHttpUrl(profile.publicUrl))errors.push("La URL pública debe comenzar por http:// o https://.");
+ if(profile.publicUrl&&(!safeHttpUrl(profile.publicUrl)||!/^https:\/\//i.test(profile.publicUrl)))errors.push("La URL pública debe comenzar por https://.");
  if(profile.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email))errors.push("El correo no tiene un formato válido.");
  if(profile.whatsapp&&!/^\d{7,15}$/.test(String(profile.whatsapp).replace(/\D/g,"")))errors.push("WhatsApp debe tener entre 7 y 15 dígitos con código de país.");
  if(!profile.publicUrl)warnings.push("Añade una URL pública HTTPS para generar el QR web.");

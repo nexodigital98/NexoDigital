@@ -1,67 +1,26 @@
 <!doctype html>
-<html lang="es">
-<head>
+<html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220">
 <meta name="description" content="Creador de tarjetas digitales, miniwebs, códigos QR y fichas imprimibles.">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./studio.css">
-<title>NexoDigital Studio</title>
-</head>
-<body>
-<header class="topbar">
-<a class="brand" href="./"><span class="brand-mark">N</span><span>NexoDigital<small>STUDIO</small></span></a>
-<div class="top-actions"><span id="saveStatus" class="save-status" data-state="saved">Cargando…</span><button id="saveNow" class="button button-secondary" type="button">Guardar</button></div>
-</header>
-<main class="workspace">
-<aside class="sidebar">
+<title>NexoDigital Studio</title></head><body>
+<header class="topbar"><a class="brand" href="./"><span class="brand-mark">N</span><span>NexoDigital<small>STUDIO</small></span></a><div class="top-actions"><span id="saveStatus" class="save-status" data-state="saved">Cargando…</span><button id="saveNow" class="button button-secondary" type="button">Guardar</button></div></header>
+<main class="workspace"><aside class="sidebar">
 <section class="panel"><div class="panel-heading"><span class="eyebrow">MIS TARJETAS</span><button id="newProfile" class="button button-small" type="button">Nueva +</button></div><select id="profileSelect" class="control" aria-label="Seleccionar tarjeta"><option value="">Selecciona una tarjeta</option></select><div class="button-row"><button id="cloneProfile" class="button button-secondary" type="button">Duplicar</button><button id="deleteProfile" class="button button-danger" type="button">Eliminar</button></div></section>
-<section class="panel">
-<p class="eyebrow">01 · IDENTIDAD</p>
-<label class="field">Plantilla profesional<select id="template" class="control"></select></label>
-<label class="field">Nombre o negocio<input id="name" class="control" maxlength="100" placeholder="Ej. Estudio Jurídico Rivera"></label>
-<label class="field">Profesión / actividad<input id="role" class="control" maxlength="120" placeholder="Ej. Abogado · Derecho empresarial"></label>
-<label class="field">Frase de presentación<input id="tagline" class="control" maxlength="180"></label>
-<label class="field">Descripción general<textarea id="about" class="control" rows="3" maxlength="1600"></textarea></label>
+<section class="panel"><p class="eyebrow">01 · IDENTIDAD</p><label class="field">Plantilla profesional<select id="template" class="control"></select></label>
+<label class="field">Nombre o negocio<input id="name" class="control" maxlength="100" placeholder="Ej. Estudio Jurídico Rivera"></label><label class="field">Profesión / actividad<input id="role" class="control" maxlength="120"></label><label class="field">Frase de presentación<input id="tagline" class="control" maxlength="180"></label><label class="field">Descripción general<textarea id="about" class="control" rows="3" maxlength="1600"></textarea></label>
 <div class="upload-row"><label class="upload-button">Logotipo / foto<input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp"></label><span id="logoName" class="upload-name">Sin logotipo</span></div>
 <div class="upload-row"><label class="upload-button">Imagen de portada<input id="coverFile" type="file" accept="image/png,image/jpeg,image/webp"></label><span id="coverName" class="upload-name">Sin portada</span></div>
-<label class="field">Color de marca<input id="color" class="control color-control" type="color" value="#0f766e"></label>
-</section>
-<section class="panel">
-<p class="eyebrow">02 · CONTACTO</p>
-<label class="field">Teléfono<input id="phone" class="control" type="tel" maxlength="40" placeholder="+593 99 999 9999"></label>
-<label class="field">WhatsApp con código de país<input id="whatsapp" class="control" type="tel" maxlength="20" placeholder="593999999999"></label>
-<label class="field">Correo<input id="email" class="control" type="email" maxlength="180" placeholder="hola@miempresa.com"></label>
-<label class="field">Dirección<input id="address" class="control" maxlength="240" placeholder="Ciudad, sector y dirección"></label>
-<label class="field">URL pública HTTPS<input id="publicUrl" class="control" type="url" maxlength="1000" placeholder="https://tudominio.com/mi-negocio"></label>
-</section>
-<section class="panel">
-<p class="eyebrow">03 · BLOQUES DE LA MINIWEB</p><p class="panel-copy">Agrega, edita, oculta, duplica y reordena secciones.</p>
-<div class="add-block-row"><select id="blockType" class="control"></select><button id="addBlock" class="button" type="button">Agregar</button></div><div id="blockList" class="block-list"></div>
-</section>
-<section class="panel">
-<p class="eyebrow">04 · GALERÍA</p><label class="upload-button gallery-upload">Añadir fotografías<input id="galleryFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
-<span id="galleryCount" class="upload-name">0 / 12 fotografías</span><div id="galleryList" class="gallery-list"></div>
-<p class="help-text">Se optimizan en el dispositivo. Usa imágenes propias o autorizadas.</p>
-</section>
+<label class="field">Color de marca<input id="color" class="control color-control" type="color" value="#0f766e"></label></section>
+<section class="panel"><p class="eyebrow">02 · CONTACTO</p><label class="field">Teléfono<input id="phone" class="control" type="tel" maxlength="40"></label><label class="field">WhatsApp con código de país<input id="whatsapp" class="control" type="tel" maxlength="20" placeholder="593999999999"></label><label class="field">Correo<input id="email" class="control" type="email" maxlength="180"></label><label class="field">Dirección<input id="address" class="control" maxlength="240"></label><label class="field">URL pública HTTPS<input id="publicUrl" class="control" type="url" maxlength="1000" placeholder="https://tudominio.com/mi-negocio"></label></section>
+<section class="panel"><p class="eyebrow">03 · BLOQUES DE LA MINIWEB</p><p class="panel-copy">Agrega, edita, oculta, duplica y reordena secciones.</p><div class="add-block-row"><select id="blockType" class="control"></select><button id="addBlock" class="button" type="button">Agregar</button></div><div id="blockList" class="block-list"></div></section>
+<section class="panel"><p class="eyebrow">04 · GALERÍA</p><label class="upload-button gallery-upload">Añadir fotografías<input id="galleryFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple></label><span id="galleryCount" class="upload-name">0 / 12 fotografías</span><div id="galleryList" class="gallery-list"></div><p class="help-text">Se optimizan en el dispositivo. Usa imágenes propias o autorizadas.</p></section>
 </aside>
-<section class="main-column">
-<div id="message" class="message" hidden role="status"></div>
-<section class="preview-panel panel">
-<div class="preview-toolbar"><div><span class="eyebrow">VISTA PREVIA EN VIVO</span><h1>Tu presentación digital</h1></div>
-<div class="toolbar-controls"><div class="segmented"><button id="viewCard" class="active" type="button">Tarjeta</button><button id="viewPage" type="button">Miniweb</button></div><div class="segmented"><button id="deviceMobile" class="active" type="button">Móvil</button><button id="deviceDesktop" type="button">Escritorio</button></div></div></div>
-<div id="previewFrame" class="preview-frame" data-device="mobile"><div id="cardPreview" class="preview-stage"></div><div id="pagePreview" class="preview-stage" hidden></div></div>
-</section>
-<div class="lower-grid">
-<section class="panel qr-panel"><p class="eyebrow">05 · CÓDIGOS QR</p><h2>Compartir y guardar</h2><label class="inline-check"><input id="includeQrContact" type="checkbox" checked> Incluir QR de contacto vCard</label>
-<div class="qr-grid"><article class="qr-card"><h3>QR de la miniweb</h3><div id="webQr" class="qr-render"></div><p id="qrWebNote" class="help-text"></p><button id="downloadWebQr" class="button button-secondary" type="button" disabled>Descargar PNG</button></article>
-<article class="qr-card"><h3>QR de contacto</h3><div id="contactQr" class="qr-render"></div><p id="qrContactNote" class="help-text"></p><button id="downloadContactQr" class="button button-secondary" type="button" disabled>Descargar PNG</button></article></div>
-<button id="downloadVcard" class="button button-secondary" type="button">Descargar contacto .VCF</button></section>
-<section class="panel delivery-panel"><p class="eyebrow">06 · ENTREGABLES</p><h2>Descargar e imprimir</h2><p class="panel-copy">Exporta la presentación autónoma, el proyecto editable o una ficha para imprimir.</p>
-<div class="delivery-actions"><button id="exportOffline" class="button" type="button">Descargar HTML offline</button><button id="exportProject" class="button button-secondary" type="button">Exportar JSON</button><label class="button button-secondary import-button">Importar proyecto<input id="importProject" type="file" accept="application/json,.json"></label></div>
-<div id="validation" class="validation" data-type="ok"></div>
-<div class="print-actions"><button id="printCard" class="button button-secondary" type="button">Imprimir tarjeta 90 × 55 mm</button><button id="printSheet" class="button button-secondary" type="button">Imprimir ficha A4</button></div><div id="printPreview" class="print-preview" aria-hidden="true"></div></section>
-</div>
-<p class="footnote">Los proyectos se guardan en este navegador. Todavía no hay sincronización entre dispositivos ni cuentas en la nube. La primera apertura de una URL pública necesita internet; el HTML offline es la copia autónoma.</p>
-</section>
-</main>
-<script src="./qrcode.min.js"></script><script type="module" src="./editor.mjs"></script>
-</body></html>
+<section class="main-column"><div id="message" class="message" hidden role="status"></div>
+<section class="preview-panel panel"><div class="preview-toolbar"><div><span class="eyebrow">VISTA PREVIA EN VIVO</span><h1>Tu presentación digital</h1></div><div class="toolbar-controls"><div class="segmented"><button id="viewCard" class="active" type="button">Tarjeta</button><button id="viewPage" type="button">Miniweb</button></div><div class="segmented"><button id="deviceMobile" class="active" type="button">Móvil</button><button id="deviceDesktop" type="button">Escritorio</button></div></div></div>
+<div id="previewFrame" class="preview-frame" data-device="mobile"><div id="cardPreview" class="preview-stage"></div><div id="pagePreview" class="preview-stage" hidden></div></div></section>
+<div class="lower-grid"><section class="panel qr-panel"><p class="eyebrow">05 · CÓDIGOS QR</p><h2>Compartir y guardar</h2><label class="inline-check"><input id="includeQrContact" type="checkbox" checked> Incluir QR de contacto vCard</label>
+<div class="qr-grid"><article class="qr-card"><h3>QR de la miniweb</h3><div id="webQr" class="qr-render"></div><p id="qrWebNote" class="help-text"></p><button id="downloadWebQr" class="button button-secondary" type="button" disabled>Descargar PNG</button></article><article class="qr-card"><h3>QR de contacto</h3><div id="contactQr" class="qr-render"></div><p id="qrContactNote" class="help-text"></p><button id="downloadContactQr" class="button button-secondary" type="button" disabled>Descargar PNG</button></article></div><button id="downloadVcard" class="button button-secondary" type="button">Descargar contacto .VCF</button></section>
+<section class="panel delivery-panel"><p class="eyebrow">06 · ENTREGABLES</p><h2>Descargar e imprimir</h2><p class="panel-copy">Exporta la presentación autónoma, el proyecto editable o una ficha para imprimir.</p><div class="delivery-actions"><button id="exportOffline" class="button" type="button">Descargar HTML offline</button><button id="exportProject" class="button button-secondary" type="button">Exportar JSON</button><label class="button button-secondary import-button">Importar proyecto<input id="importProject" type="file" accept="application/json,.json"></label></div><div id="validation" class="validation" data-type="ok"></div><div class="print-actions"><button id="printCard" class="button button-secondary" type="button">Imprimir tarjeta 90 × 55 mm</button><button id="printSheet" class="button button-secondary" type="button">Imprimir ficha A4</button></div><div id="printPreview" class="print-preview" aria-hidden="true"></div></section></div>
+<p class="footnote">Los proyectos se guardan en este navegador. No hay sincronización entre dispositivos ni cuentas en la nube. La primera apertura de una URL pública necesita internet; el HTML offline es la copia autónoma.</p></section></main>
+<script src="./qrcode.min.js"></script><script type="module" src="./editor.mjs"></script></body></html>

@@ -1,8 +1,1 @@
-{
-  "name": "nexodigital",
-  "private": true,
-  "scripts": {
-    "test": "npm --prefix NexoDigitalStudio test && node --test tests/*.test.cjs",
-    "audit:templates": "node NexoDigitalStudio/scripts/audit-templates.mjs"
-  }
-}
+{"name":"nexodigital","private":true,"scripts":{"test":"npm --prefix NexoDigitalStudio test && node --test tests/*.test.cjs","audit:templates":"node NexoDigitalStudio/scripts/audit-templates.mjs"}}

@@ -1,8 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
-const here=path.dirname(fileURLToPath(import.meta.url));
-const root=path.resolve(here,"../..");
+const here=path.dirname(fileURLToPath(import.meta.url)),root=path.resolve(here,"../..");
 const excluded=new Set(["ModelosTarjetas","NexoDigitalStudio","data","img","docs"]);
 const dirs=fs.readdirSync(root,{withFileTypes:true}).filter(x=>x.isDirectory()&&!excluded.has(x.name)&&!x.name.startsWith("."));
 const results=[];
