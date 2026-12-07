@@ -9,34 +9,27 @@ exports.handler = async (event) => {
     const context = await getUser(event);
     const body = parseBody(event);
     const projectId = cleanText(body.projectId, 80);
-    if (!projectId) return json(400, { error: "Falta el proyecto." });
+    if (!/^[0-9a-f-]{36}$/i.test(projectId)) return json(400, { error: "Identificador de proyecto no válido." });
     const isPublished = body.published === true;
-    const currentRows = await supabaseRequest(context, "projects?id=eq." + encodeURIComponent(projectId) + "&select=id,data&limit=1");
-    if (!currentRows?.length) return json(404, { error: "No se encontró el proyecto o no tienes permisos." });
-
-    let patch;
-    let publicUrl = null;
+    let slug = null;
+    let canonicalUrl = null;
     if (isPublished) {
-      const slug = slugify(body.slug || body.name || "");
+      slug = slugify(body.slug || body.name || "");
       if (!validSlug(slug)) return json(400, { error: "El enlace debe contener entre 3 y 48 caracteres: letras, números y guiones." });
-      const host = String(event.headers?.host || event.headers?.Host || "");
-      const base = String(process.env.PUBLIC_SITE_URL || (host ? "https://" + host : "")).replace(/\/+$/, "");
+      const base = String(process.env.PUBLIC_SITE_URL || "").replace(/\/+$/, "");
       if (!base || !/^https:\/\//i.test(base)) return json(503, { error: "Configura PUBLIC_SITE_URL en Netlify antes de publicar." });
-      publicUrl = base + "/p/" + slug;
-      const data = { ...(currentRows[0].data || {}), publicUrl };
-      patch = { slug, data, status: "published", published_at: new Date().toISOString(), updated_at: new Date().toISOString() };
-    } else {
-      const data = { ...(currentRows[0].data || {}), publicUrl: "" };
-      patch = { data, status: "draft", published_at: null, updated_at: new Date().toISOString() };
+      canonicalUrl = base + "/p/" + slug;
     }
-    const query = new URLSearchParams({ id: "eq." + projectId, select: "id,name,slug,status,published_at,updated_at" });
-    const rows = await supabaseRequest(context, "projects?" + query.toString(), {
-      method: "PATCH",
-      prefer: "return=representation",
-      body: patch
+    const project = await supabaseRequest(context, "rpc/nexo_publish_project", {
+      method: "POST",
+      body: { p_project_id: projectId, p_published: isPublished, p_slug: slug, p_public_url: canonicalUrl }
     });
-    if (!rows?.length) return json(404, { error: "No se encontró el proyecto o no tienes permisos." });
-    return json(200, { project: rows[0], publicUrl: isPublished ? "/p/" + rows[0].slug : null, canonicalUrl: publicUrl });
+    if (!project?.id) return json(404, { error: "No se encontró el proyecto o no tienes permisos para publicarlo." });
+    return json(200, {
+      project,
+      publicUrl: isPublished ? "/p/" + project.slug : null,
+      canonicalUrl: isPublished ? project.publicUrl : null
+    });
   } catch (error) {
     return handleError(error);
   }

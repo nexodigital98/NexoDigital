@@ -42,7 +42,7 @@ exports.handler = async (event) => {
       const rows = await supabaseRequest(context, "projects?select=id,workspace_id,name,slug,status,updated_at", {
         method: "POST",
         prefer: "return=representation",
-        body: { workspace_id: workspaceId, created_by: context.user.id, name, data: profile, status: "draft" }
+        body: { workspace_id: workspaceId, created_by: context.user.id, name, data: profile }
       });
       return json(201, { project: rows?.[0] || null, updated: false });
     }

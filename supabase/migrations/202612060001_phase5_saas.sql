@@ -229,6 +229,68 @@ as $$
   limit 1;
 $$;
 
+create or replace function public.nexo_publish_project(
+  p_project_id uuid,
+  p_published boolean,
+  p_slug text default null,
+  p_public_url text default null
+)
+returns jsonb language plpgsql security definer set search_path = public
+as $$
+declare
+  v_project public.projects%rowtype;
+  v_slug text;
+begin
+  select * into v_project
+  from public.projects
+  where id = p_project_id
+  for update;
+  if not found then
+    raise exception 'No se encontró el proyecto.' using errcode = 'P0002';
+  end if;
+  if not public.nexo_has_role(v_project.workspace_id, array['owner','admin','editor']) then
+    raise exception 'No tienes permisos para publicar este proyecto.' using errcode = '42501';
+  end if;
+
+  if p_published then
+    v_slug := lower(trim(coalesce(p_slug, '')));
+    if v_slug !~ '^[a-z0-9][a-z0-9-]{1,46}[a-z0-9]$' then
+      raise exception 'El enlace público no tiene un slug válido.' using errcode = '22023';
+    end if;
+    if p_public_url is null
+      or p_public_url !~ '^https://[^/]+/p/[a-z0-9][a-z0-9-]{1,46}[a-z0-9]$'
+      or right(p_public_url, length('/p/' || v_slug)) <> '/p/' || v_slug then
+      raise exception 'La URL canónica no es válida.' using errcode = '22023';
+    end if;
+    update public.projects
+    set slug = v_slug,
+        status = 'published',
+        published_at = now(),
+        updated_at = now(),
+        data = jsonb_set(coalesce(data, '{}'::jsonb), '{publicUrl}', to_jsonb(p_public_url), true)
+    where id = p_project_id;
+  else
+    update public.projects
+    set status = 'draft',
+        published_at = null,
+        updated_at = now(),
+        data = jsonb_set(coalesce(data, '{}'::jsonb), '{publicUrl}', to_jsonb(''::text), true)
+    where id = p_project_id;
+  end if;
+
+  select * into v_project from public.projects where id = p_project_id;
+  return jsonb_build_object(
+    'id', v_project.id,
+    'name', v_project.name,
+    'slug', v_project.slug,
+    'status', v_project.status,
+    'published_at', v_project.published_at,
+    'updated_at', v_project.updated_at,
+    'publicUrl', v_project.data->>'publicUrl'
+  );
+end;
+$$;
+
 create or replace function public.nexo_record_public_event(
   p_slug text,
   p_event_type text,
@@ -426,9 +488,25 @@ grant execute on function public.nexo_record_public_event(text,text,text,text) t
 revoke all on function public.nexo_accept_workspace_invite(text) from public;
 grant execute on function public.nexo_accept_workspace_invite(text) to authenticated;
 
-grant select, insert, update on public.workspaces to authenticated;
+revoke all on public.workspaces from anon, authenticated;
+revoke all on public.workspace_members from anon, authenticated;
+revoke all on public.workspace_subscriptions from anon, authenticated;
+revoke all on public.projects from anon, authenticated;
+revoke all on public.project_versions from anon, authenticated;
+revoke all on public.analytics_events from anon, authenticated;
+revoke all on public.custom_domains from anon, authenticated;
+revoke all on public.workspace_invites from anon, authenticated;
+revoke all on public.billing_events from anon, authenticated;
+
+grant select, insert on public.workspaces to authenticated;
 grant select on public.workspace_members, public.workspace_subscriptions, public.project_versions, public.analytics_events to authenticated;
-grant select on public.workspace_members to authenticated;
-grant select, insert, update, delete on public.projects to authenticated;
-grant select, insert on public.custom_domains to authenticated;
-grant select, insert on public.workspace_invites to authenticated;
+grant select, delete on public.projects to authenticated;
+grant insert (workspace_id, created_by, name, data) on public.projects to authenticated;
+grant update (name, data, updated_at) on public.projects to authenticated;
+grant select on public.custom_domains to authenticated;
+grant insert (workspace_id, project_id, domain) on public.custom_domains to authenticated;
+grant select on public.workspace_invites to authenticated;
+grant insert (workspace_id, email, role, token_hash, invited_by, expires_at) on public.workspace_invites to authenticated;
+
+revoke all on function public.nexo_publish_project(uuid,boolean,text,text) from public;
+grant execute on function public.nexo_publish_project(uuid,boolean,text,text) to authenticated;

@@ -22,19 +22,14 @@ exports.handler = async (event) => {
       const rows = await supabaseRequest(context, "custom_domains?select=id,domain,status,dns_target,created_at", {
         method: "POST",
         prefer: "return=representation",
-        body: {
-          workspace_id: workspaceId,
-          project_id: projectId,
-          domain,
-          status: "awaiting_provider_setup",
-          dns_target: process.env.NETLIFY_DOMAIN_TARGET || null
-        }
+        body: { workspace_id: workspaceId, project_id: projectId, domain }
       });
       return json(201, {
         domain: rows?.[0] || null,
         note: process.env.NETLIFY_DOMAIN_TARGET
           ? "Registra el CNAME indicado en tu proveedor y completa la asociación del dominio en Netlify."
-          : "Dominio registrado. Falta elegir/configurar el destino DNS y asociarlo al sitio desde el panel de Netlify."
+          : "Dominio registrado. Falta elegir/configurar el destino DNS y asociarlo al sitio desde el panel de Netlify.",
+        dnsTarget: process.env.NETLIFY_DOMAIN_TARGET || null
       });
     }
     return methodNotAllowed(["GET", "POST", "OPTIONS"]);

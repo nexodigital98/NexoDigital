@@ -10,13 +10,19 @@ test("la capa pública consulta una función RPC que solo devuelve campos public
   const api = read("netlify/functions/public-site.js");
   const sql = read("supabase/migrations/202612060001_phase5_saas.sql");
   const start = sql.indexOf("create or replace function public.nexo_get_published_site");
-  const end = sql.indexOf("create or replace function public.nexo_record_public_event");
+  const end = sql.indexOf("create or replace function public.nexo_publish_project");
   const publicFunction = sql.slice(start, end);
   assert.ok(api.includes("rpc/nexo_get_published_site"));
   assert.ok(publicFunction.includes("'data'"));
   assert.ok(!publicFunction.includes("'workspace_id'"));
   assert.ok(publicFunction.includes("p.status = 'published'"));
   assert.ok(!sql.includes("grant select on public.projects to anon"));
+});
+test("la publicación usa el RPC autenticado y no un PATCH directo de columnas de estado", () => {
+  const publish = read("netlify/functions/publish.js");
+  assert.ok(publish.includes('"rpc/nexo_publish_project"'));
+  assert.ok(publish.includes("p_project_id: projectId"));
+  assert.ok(!publish.includes('method: "PATCH"'));
 });
 test("las APIs privadas exigen un usuario autenticado y las imágenes se suben por JWT", () => {
   for (const file of ["workspaces.js", "projects.js", "publish.js", "versions.js", "analytics.js", "domains.js", "invites.js", "project.js", "upload-asset.js"]) {
