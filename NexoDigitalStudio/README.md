@@ -1,27 +1,28 @@
-# NexoDigital Studio — Beta
+# NexoDigital Studio — Fases 1–4
 
-Módulo beta para crear y previsualizar una tarjeta y miniweb; generar QR localmente; descargar un contacto vCard; exportar un HTML autónomo con texto, imágenes y códigos QR incrustados; e imprimir una tarjeta de 90 × 55 mm y una ficha A4.
+Studio es un creador local-first para tarjetas digitales y mini páginas de presentación. Incluye biblioteca de sectores, bloques de contenido, previsualización, almacenamiento local, QR, exportación HTML autónoma e impresión.
 
-## Uso
-Sirve esta carpeta desde HTTPS o localhost. La PWA del editor necesita HTTPS/localhost para instalarse. El editor guarda el borrador en el almacenamiento local del navegador.
+## Ejecutar y desplegar
+Sirve la carpeta NexoDigitalStudio desde HTTPS o localhost. La PWA, los módulos ES y el Service Worker necesitan un origen seguro. Abre index.html mediante un servidor; file:// no es compatible con la PWA.
 
-## Funciones incluidas
-- Editor de identidad, actividad, contacto, descripción, servicios, URL pública, imágenes y color.
-- Vista previa de tarjeta y miniweb.
-- QR de URL pública y QR vCard.
-- Descarga PNG de los QR y contacto .vcf.
-- Exportación HTML autónoma con imágenes y QR integrados; puede abrirse sin conexión.
-- Diseño imprimible con QR para guardar o imprimir en papel.
-- Service Worker para volver a abrir el editor después de la primera carga online.
+## Funciones
+- Presets para más de 35 sectores.
+- Edición de identidad, contacto, marca, fotos y galería.
+- Bloques: presentación, servicios, sobre nosotros, galería, catálogo, testimonios, horarios, ubicación, FAQ y contacto.
+- Ocultar, duplicar, eliminar y reordenar bloques con arrastre o controles.
+- Vista previa de tarjeta y miniweb; selector móvil/escritorio.
+- Guardado local de varios proyectos mediante IndexedDB (fallback localStorage).
+- Importación y exportación JSON.
+- QR web y QR vCard, descarga PNG y archivo VCF.
+- HTML autónomo con fotos y QR integrados para consulta offline.
+- Impresión de tarjeta 90 × 55 mm y ficha A4.
+- PWA básica del editor después de la primera carga en HTTPS.
 
-## Cómo funciona el modo offline
-- El archivo `tarjeta-*-offline.html` guarda contenido, imágenes y QR dentro de un único archivo. Se puede abrir sin conexión desde el dispositivo.
-- El QR de contacto contiene una vCard textual; no incluye fotos ni la miniweb completa. El editor limita su tamaño para mantener el QR escaneable.
-- El QR web contiene una URL. Un teléfono que nunca visitó la página necesita internet para abrirla por primera vez.
-- Una PWA alojada puede trabajar offline después de la primera visita online y de almacenar sus recursos.
+## Límite offline y QR
+El QR web contiene una URL. Una persona que escanea por primera vez sin internet no puede descargar el contenido remoto. El QR vCard contiene texto de contacto y no fotos. El HTML autónomo es el archivo que conserva texto, imágenes y QR. Los enlaces a WhatsApp, correo, redes y mapas requieren internet.
 
-## Limitaciones
-No hay cuentas, base de datos remota, sincronización, publicación automática, pagos, dominios personalizados ni estadísticas. El borrador vive en el navegador donde se creó. Los enlaces externos requieren conexión. Validar escaneo e impresión en dispositivos reales antes de entregar.
+## Almacenamiento
+Los borradores permanecen en el navegador y dispositivo donde se crearon. No hay sincronización, cuentas ni base de datos remota. Conserva una copia JSON de cada proyecto.
 
-## Dependencia de terceros
-`qrcode.min.js` es QRCode.js de davidshimjs, bajo licencia MIT; se incluye su archivo de licencia.
+## Impresión
+El Studio ofrece impresión de tarjeta en tamaño 90 × 55 mm y ficha A4. El resultado depende de márgenes, escala, impresora y configuración; realiza una prueba física y valida los QR antes de imprimir tiradas.
