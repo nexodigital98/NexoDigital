@@ -27,7 +27,7 @@ function sectionElement(profile,block){
 }
 export function renderCard(root,profile){
  root.replaceChildren();
- const card=make("article","business-card-preview");card.style.setProperty("--brand",profile.color);
+ const card=make("article","business-card-preview design-"+profile.design);card.style.setProperty("--brand",profile.color);
  const top=make("div","card-cover");if(profile.cover)top.style.backgroundImage="url("+JSON.stringify(profile.cover)+")";
  const identity=make("div","card-identity");
  if(profile.logo){const image=make("img","card-avatar");image.src=profile.logo;image.alt="Logotipo de "+profile.name;identity.append(image)}
@@ -42,7 +42,7 @@ export function renderCard(root,profile){
 }
 export function renderMiniPage(root,profile){
  root.replaceChildren();
- const page=make("article","mini-page-preview");page.style.setProperty("--brand",profile.color);
+ const page=make("article","mini-page-preview design-"+profile.design);page.style.setProperty("--brand",profile.color);
  const mast=make("header","mini-hero");if(profile.cover)mast.style.backgroundImage="linear-gradient(90deg,rgba(5,15,27,.45),rgba(5,15,27,.12)),url("+JSON.stringify(profile.cover)+")";
  mast.append(make("p","mini-eyebrow","PRESENTACIÓN PROFESIONAL"),make("h1","mini-title",profile.name),make("p","mini-role",profile.role));
  if(profile.logo){const logo=make("img","mini-logo");logo.src=profile.logo;logo.alt="Logotipo de "+profile.name;mast.append(logo)}

@@ -1,4 +1,5 @@
 export const SCHEMA_VERSION=2;
+export const DESIGNS=[{id:"modern",label:"Moderno"},{id:"corporate",label:"Corporativo"},{id:"editorial",label:"Editorial"}];
 export const MAX_BLOCKS=24, MAX_GALLERY=12, MAX_IMAGE_BYTES=4*1024*1024, MAX_PROFILE_BYTES=20*1024*1024;
 export const TEMPLATES=[
 {id:"general",label:"Profesional general",group:"Profesionales",color:"#0f766e",role:"Profesional independiente"},
@@ -93,7 +94,7 @@ export function defaultBlock(type){
 }
 export function createProfile(templateId="general"){
  const template=TEMPLATES.find(x=>x.id===templateId)||TEMPLATES[0];
- return {schemaVersion:SCHEMA_VERSION,id:createId("client"),templateId:template.id,name:"Mi negocio",role:template.role,tagline:"Una presentación profesional, clara y cercana.",publicUrl:"",phone:"",whatsapp:"",email:"",address:"",about:"Cuéntales a tus clientes qué haces y cómo puedes ayudarles.",color:template.color,logo:"",cover:"",gallery:[],sections:STARTER.map(x=>({id:createId(),type:x.type,visible:true,title:x.title,text:x.text,items:[...x.items]})),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+ return {schemaVersion:SCHEMA_VERSION,id:createId("client"),templateId:template.id,name:"Mi negocio",role:template.role,design:"modern",tagline:"Una presentación profesional, clara y cercana.",publicUrl:"",phone:"",whatsapp:"",email:"",address:"",about:"Cuéntales a tus clientes qué haces y cómo puedes ayudarles.",color:template.color,logo:"",cover:"",gallery:[],sections:STARTER.map(x=>({id:createId(),type:x.type,visible:true,title:x.title,text:x.text,items:[...x.items]})),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
 }
 function normalizeImage(value){
  const raw=cleanText(value,MAX_IMAGE_BYTES*2);if(!raw)return "";
@@ -106,6 +107,7 @@ export function normalizeProfile(input){
  ["name","role","tagline","publicUrl","phone","whatsapp","email","address","about"].forEach(key=>base[key]=cleanText(input[key],key==="about"?1600:1000));
  base.id=cleanText(input.id,80)||base.id;
  base.templateId=TEMPLATES.some(x=>x.id===input.templateId)?input.templateId:"general";
+ base.design=DESIGNS.some(x=>x.id===input.design)?input.design:"modern";
  base.color=/^#[0-9a-f]{6}$/i.test(String(input.color||""))?input.color:base.color;
  base.logo=normalizeImage(input.logo);base.cover=normalizeImage(input.cover);
  base.gallery=Array.isArray(input.gallery)?input.gallery.slice(0,MAX_GALLERY).map(item=>({id:cleanText(item&&item.id,80)||createId("img"),name:cleanText(item&&item.name,100),src:normalizeImage(item&&item.src)})).filter(item=>item.src):[];

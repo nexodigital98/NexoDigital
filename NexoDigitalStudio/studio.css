@@ -20,3 +20,15 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.topbar{height:6
  .print-card{page:card;width:90mm;height:55mm;border:1px solid #94a3b8;border-radius:3mm;padding:4mm;overflow:hidden;page-break-after:always}.print-logo{width:14mm;height:14mm;object-fit:cover;border-radius:50%;float:left;margin-right:3mm}.print-name{font-size:12pt;margin:0}.print-role,.print-contact,.print-brand,.print-url{font-size:7pt;margin:1mm 0}.print-qr-row{display:flex;gap:7mm;margin-top:2mm}.print-qr-box{text-align:center}.print-qr{width:19mm;height:19mm;image-rendering:pixelated}.print-sheet{page-break-before:always;min-height:255mm;padding:8mm}.print-sheet h1{font-size:24pt}.print-section{margin:6mm 0}.print-section h3{font-size:12pt}.print-section p,.print-section li{font-size:9pt;line-height:1.4}
  body[data-print-mode=card] .print-sheet{display:none!important}body[data-print-mode=card] .print-card{page-break-after:auto}body[data-print-mode=sheet] .print-card{display:none!important}body[data-print-mode=sheet] .print-sheet{page-break-before:auto}
 }
+
+/* Variantes visuales del motor común */
+.business-card-preview.design-corporate{border-radius:10px;background:linear-gradient(150deg,#102b45,#071522)}
+.business-card-preview.design-editorial{border-radius:8px;background:linear-gradient(145deg,#473d32,#171614)}
+.mini-page-preview.design-corporate .mini-hero{background-color:#102b45;border-bottom:5px solid var(--brand)}
+.mini-page-preview.design-corporate .site-section{border-radius:6px;border-left:3px solid var(--brand);box-shadow:0 2px 8px #1723370a}
+.mini-page-preview.design-editorial{background:#f5efe4;color:#342c24;font-family:Georgia,"Times New Roman",serif}
+.mini-page-preview.design-editorial .mini-hero{background-color:#463b30;text-align:center;min-height:270px;padding:34px 25px}
+.mini-page-preview.design-editorial .mini-title{font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-spacing:-.03em}
+.mini-page-preview.design-editorial .mini-tagline{background:#f5efe4;color:#5f4c3d;text-align:center;font-family:Georgia,serif;font-size:15px}
+.mini-page-preview.design-editorial .site-section{border-radius:0;background:transparent;box-shadow:none;border-bottom:1px solid #d7c9b7;padding:20px 4px}
+.mini-page-preview.design-editorial .section-title{border:0;padding:0;color:#544435;font-family:Georgia,serif;font-size:20px}
