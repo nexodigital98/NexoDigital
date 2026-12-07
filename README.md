@@ -12,7 +12,7 @@ Abre la carpeta NexoDigitalStudio desde un servidor HTTPS o localhost (no desde 
 - Guardar varios proyectos localmente con IndexedDB y respaldo en localStorage.
 - Generar QR de URL, QR vCard, VCF, HTML autónomo offline y formatos imprimibles.
 
-El Studio es local-first: los proyectos quedan en el navegador y dispositivo donde se editan. Todavía no hay cuentas, sincronización en nube, publicación automática ni pagos.
+El Studio conserva el modo local-first y ahora incluye una primera integración SaaS en NexoDigitalStudio/cloud.html: cuentas Supabase, espacios multi-cliente con roles, proyectos sincronizados, publicación pública, versiones y analítica básica. Requiere la configuración de Supabase y Netlify descrita en docs/FASE_5_SAAS_SETUP.md. Netlify publica solo dist, que se genera con npm run build; las funciones y migraciones quedan fuera del directorio estático.
 
 ## Generador de clientes
 
@@ -30,4 +30,4 @@ GitHub Actions ejecuta ambos comandos en cada push a main o ramas feature/** y e
 
 ## Alcance fuera de esta entrega
 
-La fase 5 (cuentas, API, persistencia multiusuario, publicación automática, dominios, cobros y analítica) está separada para una etapa posterior.
+La fase 5 está en beta inicial: autenticación, base de datos con RLS, proyectos en nube, publicación, versiones e indicadores básicos están implementados. Dominios solo se registran como solicitud hasta asociarlos manualmente en Netlify; cobros todavía no están activos.

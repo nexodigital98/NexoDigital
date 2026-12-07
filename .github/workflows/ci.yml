@@ -12,5 +12,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - run: npm run build
       - run: npm test
+      - name: Validate Netlify functions and browser modules
+        run: |
+          for file in netlify/functions/*.js netlify/functions/_shared/*.cjs; do node --check "$file"; done
+          for file in NexoDigitalStudio/*.mjs; do node --check "$file"; done
       - run: npm run audit:templates

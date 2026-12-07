@@ -44,5 +44,15 @@ Desde la raíz:
 
 GitHub Actions ejecuta ambas comprobaciones en pushes y Pull Requests.
 
-## Fuera de esta beta
-La fase 5 (autenticación, cuentas, sincronización nube, publicación automática, dominios, suscripciones, pagos y analítica) no está implementada.
+## NexoDigital Cloud — beta inicial de fase 5
+- Abre cloud.html para crear cuenta/iniciar sesión, administrar espacios de trabajo y ver proyectos publicados.
+- El botón Guardar en nube del editor sincroniza el proyecto actual; al abrir un proyecto desde el panel se carga en el Studio.
+- Incluye roles owner/admin/editor/viewer, invitaciones por enlace, recuperación de contraseña, snapshots de versiones, publicación en /p/slug y analítica de visitas/clics.
+- Requiere configurar el proyecto Supabase y las variables de Netlify; sigue docs/FASE_5_SAAS_SETUP.md.
+- Los proyectos se sincronizan en JSON y las imágenes raster locales se suben al bucket público de Supabase Storage por espacio de trabajo. Cada imagen admite hasta 4 MB. Las URLs son públicas para que la miniweb pueda mostrarlas.
+- Los dominios propios se registran como solicitudes, pero debes configurar DNS y asociarlos manualmente en Netlify.
+- Los cobros no están activos. La base registra planes/suscripciones y aplica límite de 3 proyectos en Free; todavía no hay checkout ni webhook del proveedor.
+- No se envían correos de invitación automáticamente: el panel genera un enlace para compartir manualmente.
+
+## Pendiente antes de producción SaaS
+Configurar Supabase/Netlify, probar registro y confirmación de correo, permisos con usuarios distintos, publicar/retirar, límites, restaurar versiones, verificar dominios y elegir/integrar la pasarela de pagos.
