@@ -20,6 +20,9 @@ test("validDomain acepta dominios DNS y rechaza entradas peligrosas", () => {
   assert.equal(validDomain("https://ejemplo.com"), false);
   assert.equal(validDomain("127.0.0.1"), false);
   assert.equal(validDomain("ejemplo.com/ruta"), false);
+  assert.equal(validDomain("metadata.internal"), false);
+  assert.equal(validDomain("localhost.local"), false);
+  assert.equal(validDomain("servidor.test"), false);
 });
 test("validateProjectPayload requiere perfil y aplica límites de estructura", () => {
   assert.match(validateProjectPayload(null), /formato válido/);

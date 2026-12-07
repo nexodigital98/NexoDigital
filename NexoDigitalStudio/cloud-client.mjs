@@ -134,9 +134,35 @@ export async function saveCloudProject(profile, workspaceId) {
 }
 export async function publishProject(projectId, published, slug) { return api("publish", { method: "POST", body: { projectId, published, slug } }); }
 export async function getAnalytics(workspaceId, days = 30) { return api("analytics?workspace_id=" + encodeURIComponent(workspaceId) + "&days=" + days); }
-export async function listDomains(workspaceId) { return (await api("domains?workspace_id=" + encodeURIComponent(workspaceId))).domains || []; }
+export async function listDomains(workspaceId) {
+  const result = await api("domains?workspace_id=" + encodeURIComponent(workspaceId));
+  return (result.domains || []).map(domain => ({ ...domain, dns_target: domain.dns_target || result.dnsTarget || null }));
+}
 export async function addDomain(workspaceId, projectId, domain) { return api("domains", { method: "POST", body: { workspaceId, projectId, domain } }); }
 export async function inviteMember(workspaceId, email, role) { return api("invites", { method: "POST", body: { workspaceId, email, role } }); }
 export async function acceptInvite(token) { return api("invites", { method: "POST", body: { action: "accept", token } }); }
 export async function listVersions(projectId) { return (await api("versions?project_id=" + encodeURIComponent(projectId))).versions || []; }
 export async function restoreVersion(versionId) { return api("versions", { method: "POST", body: { versionId } }); }
+
+export async function listMembers(workspaceId) {
+  return (await api("members?workspace_id=" + encodeURIComponent(workspaceId))).members || [];
+}
+export async function manageMember(workspaceId, userId, role) {
+  return api("members", { method: "POST", body: { action: "role", workspaceId, userId, role } });
+}
+export async function removeMember(workspaceId, userId) {
+  return api("members", { method: "POST", body: { action: "remove", workspaceId, userId } });
+}
+export async function listInvites(workspaceId) {
+  return (await api("invites?workspace_id=" + encodeURIComponent(workspaceId))).invites || [];
+}
+export async function revokeInvite(inviteId) {
+  return api("invites", { method: "POST", body: { action: "revoke", inviteId } });
+}
+export async function verifyDomain(domainId) {
+  return api("verify-domain", { method: "POST", body: { domainId } });
+}
+
+export async function exportWorkspace(workspaceId) {
+  return api("export-workspace?workspace_id=" + encodeURIComponent(workspaceId));
+}

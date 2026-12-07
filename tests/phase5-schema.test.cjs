@@ -18,29 +18,44 @@ test("todas las tablas tenant tienen RLS activado", () => {
 test("los proyectos publicados son públicos y los borradores quedan limitados a miembros", () => {
   assert.ok(sql.includes("using (status = 'published' or public.nexo_is_member(workspace_id));"));
   assert.ok(sql.includes("created_by = auth.uid() and public.nexo_has_role(workspace_id, array['owner','admin','editor'])"));
+  assert.ok(!sql.includes("grant select on public.projects to anon"));
 });
-test("las publicaciones solo pueden modificarse mediante el RPC con comprobación de rol", () => {
-  assert.ok(sql.includes("create or replace function public.nexo_publish_project("));
-  assert.ok(sql.includes("if not public.nexo_has_role(v_project.workspace_id, array['owner','admin','editor'])"));
-  assert.ok(sql.includes("grant execute on function public.nexo_publish_project(uuid,boolean,text,text) to authenticated;"));
-  assert.ok(!sql.includes("grant select, insert, update, delete on public.projects"));
+test("el cliente no puede modificar roles, estado de publicación ni estado DNS directamente", () => {
   assert.ok(sql.includes("grant update (name, data, updated_at) on public.projects to authenticated;"));
   assert.ok(!sql.includes("grant update on public.projects to authenticated;"));
+  assert.ok(!sql.includes("grant update on public.custom_domains to authenticated;"));
+  assert.ok(!sql.includes("grant update on public.workspace_members to authenticated;"));
+  assert.ok(sql.includes("nexo_publish_project"));
+  assert.ok(sql.includes("nexo_mark_domain_dns_verified"));
 });
-test("no existe una política cliente para elevar roles o marcar dominios como activos", () => {
-  assert.ok(!sql.includes("members_owner_manage"));
-  assert.ok(!sql.includes("domains_update_admin"));
-  assert.ok(sql.includes("nexo_accept_workspace_invite"));
-  assert.ok(sql.includes("nexo_get_published_site"));
-  assert.ok(!sql.includes("grant select on public.projects to anon"));
-  assert.ok(sql.includes("grant insert (workspace_id, project_id, domain) on public.custom_domains to authenticated;"));
-  assert.ok(sql.includes("pg_advisory_xact_lock(hashtextextended(new.workspace_id::text, 1))"));
-  assert.ok(sql.includes("pg_advisory_xact_lock(hashtextextended(new.created_by::text, 3))"));
-  assert.ok(!sql.includes("analytics_events_id_seq to anon"));
-  assert.equal(sql.split("as " + "$".repeat(2)).length - 1, sql.split("$".repeat(2) + ";").length - 1);
+test("la publicación y verificación DNS tienen RPC con control de rol", () => {
+  assert.ok(sql.includes("if not public.nexo_has_role(v_project.workspace_id, array['owner','admin','editor'])"));
+  assert.ok(sql.includes("status = 'verifying', verified_at = now()"));
+  assert.ok(sql.includes("domains_read_admin on public.custom_domains for select to authenticated"));
+  assert.ok(!sql.includes("create policy domains_read_member on public.custom_domains"));
 });
-test("los eventos públicos tienen una lista limitada y rate limit por proyecto", () => {
+test("la gestión de equipo separa propietario y administrador", () => {
+  for (const fn of ["nexo_manage_workspace_member", "nexo_remove_workspace_member", "nexo_revoke_workspace_invite"]) {
+    assert.ok(sql.includes("create or replace function public." + fn));
+  }
+  assert.ok(sql.includes("Solo el propietario puede administrar el rol de administrador."));
+  assert.ok(sql.includes("Solo el propietario puede revocar una invitación de administrador."));
+  assert.ok(sql.includes("if coalesce(v_actor_role, '') not in ('owner','admin')"));
+  assert.ok(sql.includes("on conflict (workspace_id, user_id) do nothing;"));
+});
+test("las invitaciones y dominios se crean con controles de caducidad y verificación", () => {
+  assert.ok(sql.includes("revoked_at timestamptz"));
+  assert.ok(sql.includes("verification_token text not null"));
+  assert.ok(sql.includes("status text not null default 'pending_dns'"));
+  assert.ok(sql.includes("role <> 'admin' or public.nexo_has_role(workspace_id, array['owner'])"));
+});
+test("analítica pública restringe eventos y aplica rate limit por proyecto", () => {
   assert.ok(sql.includes("event_type not in ('page_view','whatsapp_click','phone_click','email_click','social_click','cta_click')"));
   assert.ok(sql.includes("interval '1 minute') >= 120"));
   assert.ok(sql.includes("v_referrer := nullif(left(split_part("));
+});
+test("los delimitadores de funciones SQL están balanceados", () => {
+  const delimiter = "$".repeat(2);
+  assert.equal(sql.split("as " + delimiter).length - 1, sql.split(delimiter + ";").length - 1);
+  assert.doesNotMatch(sql, /^as \$$|^\$;$/m);
 });

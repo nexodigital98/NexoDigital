@@ -1,6 +1,14 @@
 const { json, methodNotAllowed, parseBody, getUser, supabaseRequest, handleError, options } = require("./_shared/http.cjs");
 const { cleanText, validDomain } = require("./_shared/validation.cjs");
 
+function dnsInstructions(domain, token) {
+  return {
+    type: "TXT",
+    name: "_nexo-verify." + domain,
+    value: "nexodigital-verification=" + token
+  };
+}
+
 exports.handler = async (event) => {
   const preflight = options(event);
   if (preflight) return preflight;
@@ -9,8 +17,19 @@ exports.handler = async (event) => {
     if (event.httpMethod === "GET") {
       const workspaceId = cleanText(event.queryStringParameters?.workspace_id, 80);
       if (!workspaceId) return json(400, { error: "Falta el espacio de trabajo." });
-      const domains = await supabaseRequest(context, "custom_domains?select=id,workspace_id,project_id,domain,status,dns_target,created_at,verified_at&workspace_id=eq." + encodeURIComponent(workspaceId) + "&order=created_at.desc");
-      return json(200, { domains: domains || [] });
+      const query = new URLSearchParams({
+        select: "id,workspace_id,project_id,domain,status,dns_target,verification_token,created_at,verified_at",
+        workspace_id: "eq." + workspaceId,
+        order: "created_at.desc"
+      });
+      const rows = await supabaseRequest(context, "custom_domains?" + query.toString());
+      return json(200, {
+        dnsTarget: process.env.NETLIFY_DOMAIN_TARGET || null,
+        domains: (rows || []).map(domain => ({
+          ...domain,
+          dnsVerification: dnsInstructions(domain.domain, domain.verification_token)
+        }))
+      });
     }
     if (event.httpMethod === "POST") {
       const body = parseBody(event);
@@ -18,18 +37,18 @@ exports.handler = async (event) => {
       const workspaceId = cleanText(body.workspaceId, 80);
       const projectId = cleanText(body.projectId, 80);
       if (!validDomain(domain)) return json(400, { error: "Escribe un dominio válido, por ejemplo www.tunegocio.com." });
-      if (!workspaceId || !projectId) return json(400, { error: "Selecciona el espacio y proyecto." });
-      const rows = await supabaseRequest(context, "custom_domains?select=id,domain,status,dns_target,created_at", {
+      if (!/^[0-9a-f-]{36}$/i.test(workspaceId) || !/^[0-9a-f-]{36}$/i.test(projectId)) return json(400, { error: "Selecciona el espacio y un proyecto válido." });
+      const rows = await supabaseRequest(context, "custom_domains?select=id,workspace_id,project_id,domain,status,dns_target,verification_token,created_at", {
         method: "POST",
         prefer: "return=representation",
         body: { workspace_id: workspaceId, project_id: projectId, domain }
       });
+      if (!rows?.length) return json(500, { error: "No se pudo registrar el dominio." });
+      const item = rows[0];
       return json(201, {
-        domain: rows?.[0] || null,
-        note: process.env.NETLIFY_DOMAIN_TARGET
-          ? "Registra el CNAME indicado en tu proveedor y completa la asociación del dominio en Netlify."
-          : "Dominio registrado. Falta elegir/configurar el destino DNS y asociarlo al sitio desde el panel de Netlify.",
-        dnsTarget: process.env.NETLIFY_DOMAIN_TARGET || null
+        domain: { ...item, dns_target: process.env.NETLIFY_DOMAIN_TARGET || null, dnsVerification: dnsInstructions(item.domain, item.verification_token) },
+        dnsTarget: process.env.NETLIFY_DOMAIN_TARGET || null,
+        note: "Crea el registro TXT indicado y luego pulsa Verificar DNS. Después de validar la propiedad, todavía deberás asociar el dominio en Netlify y esperar su certificado HTTPS."
       });
     }
     return methodNotAllowed(["GET", "POST", "OPTIONS"]);

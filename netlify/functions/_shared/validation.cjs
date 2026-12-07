@@ -16,12 +16,15 @@ function validSlug(value) {
 function validDomain(value) {
   if (typeof value !== "string") return false;
   const domain = value.trim().toLowerCase().replace(/\.$/, "");
-  if (domain.length > 253 || domain.includes("://") || domain.includes("/") || domain.includes("@")) return false;
+  if (domain.length > 240 || domain.includes("://") || domain.includes("/") || domain.includes("@")) return false;
   if (!domain.includes(".") || domain === "localhost") return false;
   const labels = domain.split(".");
+  const tld = labels.at(-1);
+  const reservedTlds = new Set(["local", "internal", "localhost", "test", "invalid", "example", "arpa"]);
   return labels.every(label => label.length > 0 && label.length <= 63 &&
     /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label)) &&
-    !/^\d{1,3}(?:\.\d{1,3}){3}$/.test(domain);
+    /^(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/.test(tld) &&
+    !reservedTlds.has(tld) && !/^\d{1,3}(?:\.\d{1,3}){3}$/.test(domain);
 }
 
 function validateProjectPayload(profile) {

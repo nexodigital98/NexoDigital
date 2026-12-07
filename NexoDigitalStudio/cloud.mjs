@@ -1,7 +1,7 @@
 import {
   signIn, signUp, signOut, getSession, sendPasswordReset, updatePassword, listWorkspaces, createWorkspace,
   listProjects, publishProject, getAnalytics, listDomains, addDomain,
-  inviteMember, acceptInvite, listVersions, restoreVersion
+  inviteMember, acceptInvite, listVersions, restoreVersion, listMembers, manageMember, removeMember, listInvites, revokeInvite, verifyDomain, exportWorkspace
 } from "./cloud-client.mjs";
 
 const $ = id => document.getElementById(id);
@@ -9,6 +9,10 @@ let mode = "login";
 let workspaces = [];
 let projects = [];
 let activeWorkspace = "";
+let currentUserId = "";
+let currentRole = "viewer";
+let teamMembers = [];
+let teamInvites = [];
 let pendingInvite = new URLSearchParams(location.search).get("invite") || sessionStorage.getItem("nexo:pending-invite") || "";
 
 function message(target, text, type = "") {
@@ -30,6 +34,7 @@ function setMode(next) {
   message("authMessage", "");
 }
 function showAuthenticated(session) {
+  currentUserId = session.user?.id || "";
   $("authView").hidden = true;
   $("recoveryView").hidden = true;
   $("dashboard").hidden = false;
@@ -70,6 +75,7 @@ async function loadWorkspaces(selectedId) {
 async function refreshDashboard() {
   if (!activeWorkspace) return;
   notice("");
+  await refreshTeam();
   projects = await listProjects(activeWorkspace);
   $("statProjects").textContent = String(projects.length);
   renderProjects();
@@ -91,14 +97,14 @@ function renderProjects() {
     const status = node("span", "status " + (project.status === "published" ? "published" : ""), project.status === "published" ? "PUBLICADO" : "BORRADOR");
     meta.append(title, small, status);
     const actions = node("div", "project-actions");
-    addButton(actions, "Editar", () => { location.href = "./index.html?cloudProject=" + encodeURIComponent(project.id); });
+    if (currentRole !== "viewer") addButton(actions, "Editar", () => { location.href = "./index.html?cloudProject=" + encodeURIComponent(project.id); });
     if (project.status === "published") {
       addButton(actions, "Ver página", () => window.open("/p/" + encodeURIComponent(project.slug), "_blank", "noopener"));
-      addButton(actions, "Retirar", async () => {
+      if (currentRole !== "viewer") addButton(actions, "Retirar", async () => {
         try { await publishProject(project.id, false); await refreshDashboard(); notice("La publicación fue retirada."); }
         catch (error) { notice(error.message); }
       });
-    } else {
+    } else if (currentRole !== "viewer") {
       addButton(actions, "Publicar", async () => {
         const fallback = project.name.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
         const slug = prompt("Elige el identificador de la URL pública:", fallback);
@@ -123,7 +129,7 @@ async function showVersions(project) {
     versions.forEach(version => {
       const row = node("div", "stack-item");
       const info = node("span", "", "Versión " + version.version + " · " + new Date(version.created_at).toLocaleString());
-      addButton(row, "Restaurar", async () => {
+      if (currentRole !== "viewer") addButton(row, "Restaurar", async () => {
         if (!confirm("¿Restaurar la versión " + version.version + "? Se guardará como una nueva versión.")) return;
         try { await restoreVersion(version.id); notice("Versión restaurada. Abre el proyecto en Studio para continuar."); await refreshDashboard(); }
         catch (error) { notice(error.message); }
@@ -167,14 +173,121 @@ async function refreshDomains() {
     host.replaceChildren();
     if (!domains.length) host.append(node("p", "muted", "No hay solicitudes de dominio."));
     domains.forEach(domain => {
-      const row = node("div", "stack-item");
-      const title = node("span", "", domain.domain);
-      title.append(node("small", "", "Estado: " + domain.status + (domain.dns_target ? " · CNAME: " + domain.dns_target : "")));
-      row.append(title);
+      const row = node("div", "stack-item domain-item");
+      const body = node("div", "domain-details");
+      const title = node("strong", "", domain.domain);
+      const statusText = domain.status === "pending_dns" ? "Pendiente de registro TXT" :
+        domain.status === "verifying" ? "Propiedad DNS verificada · falta Netlify/HTTPS" :
+        domain.status === "active" ? "Activo" : domain.status;
+      body.append(title, node("small", "", "Estado: " + statusText));
+      if (domain.status === "pending_dns" && domain.dnsVerification) {
+        const record = node("small", "dns-record", "TXT " + domain.dnsVerification.name + " → " + domain.dnsVerification.value);
+        body.append(record);
+        addButton(body, "Copiar registro TXT", async () => {
+          const value = domain.dnsVerification.name + " TXT " + domain.dnsVerification.value;
+          try { await navigator.clipboard.writeText(value); notice("Registro TXT copiado."); }
+          catch { prompt("Copia este registro TXT:", value); }
+        });
+        if (["owner", "admin"].includes(currentRole)) {
+          addButton(body, "Verificar DNS", async () => {
+            try { const result = await verifyDomain(domain.id); await refreshDomains(); notice(result.note); }
+            catch (error) { notice(error.message); }
+          }, "primary");
+        }
+      }
+      if (domain.status === "verifying") {
+        body.append(node("small", "", "Añade el dominio a tu sitio de Netlify, configura el destino CNAME y espera la validación del certificado. No se marca como activo automáticamente."));
+      }
+      if (domain.dns_target) body.append(node("small", "", "CNAME destino: " + domain.dns_target));
+      row.append(body);
       host.append(row);
     });
   } catch (error) { host.replaceChildren(node("p", "muted", error.message)); }
 }
+
+function roleLabel(role) {
+  return ({ owner: "Propietario", admin: "Administrador", editor: "Editor", viewer: "Solo lectura" })[role] || role;
+}
+async function refreshTeam() {
+  const memberHost = $("teamMemberList");
+  const inviteHost = $("inviteList");
+  try {
+    teamMembers = await listMembers(activeWorkspace);
+    const me = teamMembers.find(member => member.user_id === currentUserId);
+    currentRole = me?.role || "viewer";
+    const canAdmin = ["owner", "admin"].includes(currentRole);
+    $("inviteForm").hidden = !canAdmin;
+    $("domainForm").hidden = !canAdmin;
+    $("exportWorkspace").hidden = !canAdmin;
+    const adminOption = $("inviteRole").querySelector('option[value="admin"]');
+    if (adminOption) adminOption.hidden = currentRole !== "owner";
+    if (currentRole !== "owner" && $("inviteRole").value === "admin") $("inviteRole").value = "editor";
+    memberHost.replaceChildren();
+    if (!teamMembers.length) memberHost.append(node("p", "muted", "No hay colaboradores en este espacio."));
+    teamMembers.forEach(member => {
+      const row = node("div", "stack-item member-item");
+      const info = node("div", "member-info");
+      info.append(node("strong", "", member.user_email || "Usuario " + member.user_id.slice(0, 8)));
+      info.append(node("small", "", roleLabel(member.role)));
+      row.append(info);
+      const isMe = member.user_id === currentUserId;
+      const canManageTarget = canAdmin && !isMe && member.role !== "owner" &&
+        (currentRole === "owner" || ["editor", "viewer"].includes(member.role));
+      if (canManageTarget) {
+        const controls = node("div", "member-controls");
+        const select = node("select", "member-role");
+        const allowed = currentRole === "owner" ? ["admin", "editor", "viewer"] : ["editor", "viewer"];
+        allowed.forEach(role => {
+          const option = node("option", "", roleLabel(role));
+          option.value = role;
+          select.append(option);
+        });
+        select.value = member.role;
+        addButton(controls, "Guardar rol", async () => {
+          try { await manageMember(activeWorkspace, member.user_id, select.value); await refreshTeam(); notice("Permisos actualizados."); }
+          catch (error) { notice(error.message); }
+        });
+        addButton(controls, "Retirar", async () => {
+          if (!confirm("¿Retirar a " + (member.user_email || "este colaborador") + " del espacio?")) return;
+          try { await removeMember(activeWorkspace, member.user_id); await refreshTeam(); notice("Colaborador retirado."); }
+          catch (error) { notice(error.message); }
+        }, "danger");
+        controls.prepend(select);
+        row.append(controls);
+      }
+      memberHost.append(row);
+    });
+
+    inviteHost.replaceChildren();
+    if (!canAdmin) return;
+    try {
+      teamInvites = await listInvites(activeWorkspace);
+      const active = teamInvites.filter(invite => !invite.accepted_at && !invite.revoked_at);
+      if (!active.length) inviteHost.append(node("p", "muted", "No hay invitaciones pendientes."));
+      active.forEach(invite => {
+        const row = node("div", "stack-item invite-item");
+        const expired = new Date(invite.expires_at).getTime() <= Date.now();
+        const info = node("div", "member-info");
+        info.append(node("strong", "", invite.email));
+        info.append(node("small", "", roleLabel(invite.role) + " · " + (expired ? "Caducada" : "Vence " + new Date(invite.expires_at).toLocaleDateString())));
+        row.append(info);
+        addButton(row, "Revocar", async () => {
+          try { await revokeInvite(invite.id); await refreshTeam(); notice("Invitación revocada."); }
+          catch (error) { notice(error.message); }
+        }, "danger");
+        inviteHost.append(row);
+      });
+    } catch (error) {
+      inviteHost.append(node("p", "muted", error.message));
+    }
+  } catch (error) {
+    memberHost.replaceChildren(node("p", "muted", error.message));
+    $("inviteForm").hidden = true;
+    $("domainForm").hidden = true;
+    $("exportWorkspace").hidden = true;
+  }
+}
+
 async function acceptPendingInvite() {
   if (!pendingInvite) return;
   const token = pendingInvite;
@@ -242,10 +355,20 @@ $("newWorkspace").addEventListener("click", async () => {
   try { const created = await createWorkspace(name.trim()); await loadWorkspaces(created.id); notice("Espacio de trabajo creado."); }
   catch (error) { notice(error.message); }
 });
+$("exportWorkspace").addEventListener("click", async () => {
+  try {
+    const data = await exportWorkspace(activeWorkspace);
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob), link = node("a");
+    link.href = url; link.download = "nexodigital-respaldo-" + activeWorkspace + ".json";
+    document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+    notice("Copia del espacio descargada.");
+  } catch (error) { notice(error.message); }
+});
 $("domainForm").addEventListener("submit", async event => {
   event.preventDefault();
   const projectId = $("domainProject").value;
-  try { const result = await addDomain(activeWorkspace, projectId, $("domainName").value.trim()); $("domainName").value = ""; await refreshDomains(); notice(result.note); }
+  try { const result = await addDomain(activeWorkspace, projectId, $("domainName").value.trim()); $("domainName").value = ""; await refreshDomains(); notice(result.note + " TXT: " + result.domain.dnsVerification.name + " → " + result.domain.dnsVerification.value + (result.dnsTarget ? " · CNAME destino: " + result.dnsTarget : "")); }
   catch (error) { notice(error.message); }
 });
 $("inviteForm").addEventListener("submit", async event => {
@@ -260,6 +383,7 @@ $("inviteForm").addEventListener("submit", async event => {
       $("inviteResult").append(document.createTextNode(" "), link);
     }
     $("inviteEmail").value = "";
+    await refreshTeam();
   } catch (error) { message("inviteResult", error.message, "error"); }
 });
 (async () => {

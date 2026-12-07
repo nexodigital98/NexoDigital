@@ -30,4 +30,4 @@ GitHub Actions ejecuta ambos comandos en cada push a main o ramas feature/** y e
 
 ## Alcance fuera de esta entrega
 
-La fase 5 está en beta inicial: autenticación, base de datos con RLS, proyectos en nube, publicación, versiones e indicadores básicos están implementados. Dominios solo se registran como solicitud hasta asociarlos manualmente en Netlify; cobros todavía no están activos.
+La fase 5 está en beta inicial: autenticación, base de datos con RLS, proyectos en nube, publicación, versiones e indicadores básicos están implementados. Dominios permiten verificar la propiedad mediante TXT DNS, aunque la asociación en Netlify sigue manual; cobros todavía no están activos.

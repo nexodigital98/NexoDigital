@@ -16,10 +16,13 @@ create table if not exists public.workspace_members (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null references public.workspaces(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
+  user_email text,
   role text not null default 'owner' check (role in ('owner','admin','editor','viewer')),
   created_at timestamptz not null default now(),
   unique (workspace_id, user_id)
 );
+alter table public.workspace_members add column if not exists user_email text;
+update public.workspace_members m set user_email = lower(u.email) from auth.users u where u.id = m.user_id and m.user_email is null;
 create index if not exists workspace_members_user_idx on public.workspace_members(user_id);
 create index if not exists workspace_members_workspace_idx on public.workspace_members(workspace_id);
 
@@ -83,8 +86,9 @@ create or replace function public.nexo_add_workspace_owner()
 returns trigger language plpgsql security definer set search_path = public
 as $$
 begin
-  insert into public.workspace_members(workspace_id, user_id, role)
-  values (new.id, new.created_by, 'owner')
+  insert into public.workspace_members(workspace_id, user_id, user_email, role)
+  select new.id, new.created_by, lower(u.email), 'owner'
+  from auth.users u where u.id = new.created_by
   on conflict (workspace_id, user_id) do nothing;
 
   insert into public.workspace_subscriptions(workspace_id, plan_key, status)
@@ -325,7 +329,7 @@ create table if not exists public.custom_domains (
   workspace_id uuid not null references public.workspaces(id) on delete cascade,
   project_id uuid not null references public.projects(id) on delete cascade,
   domain text not null unique,
-  status text not null default 'awaiting_provider_setup'
+  status text not null default 'pending_dns'
     check (status in ('awaiting_provider_setup','pending_dns','verifying','active','failed','removed')),
   dns_target text,
   verification_token text not null default replace(gen_random_uuid()::text, '-', ''),
@@ -345,8 +349,10 @@ create table if not exists public.workspace_invites (
   invited_by uuid not null references auth.users(id),
   expires_at timestamptz not null,
   accepted_at timestamptz,
+  revoked_at timestamptz,
   created_at timestamptz not null default now()
 );
+alter table public.workspace_invites add column if not exists revoked_at timestamptz;
 create index if not exists workspace_invites_workspace_idx on public.workspace_invites(workspace_id);
 
 create table if not exists public.billing_events (
@@ -370,14 +376,156 @@ begin
   if v_email is null then raise exception 'Inicia sesión antes de aceptar la invitación.'; end if;
   select * into v_invite from public.workspace_invites
   where token_hash = p_token_hash and lower(email) = v_email
-    and accepted_at is null and expires_at > now()
+    and accepted_at is null and revoked_at is null and expires_at > now()
   limit 1 for update;
   if not found then raise exception 'Invitación inexistente, vencida o enviada a otro correo.'; end if;
-  insert into public.workspace_members(workspace_id, user_id, role)
-  values (v_invite.workspace_id, auth.uid(), v_invite.role)
-  on conflict (workspace_id, user_id) do update set role = excluded.role;
+  insert into public.workspace_members(workspace_id, user_id, user_email, role)
+  values (v_invite.workspace_id, auth.uid(), v_email, v_invite.role)
+  on conflict (workspace_id, user_id) do nothing;
   update public.workspace_invites set accepted_at = now() where id = v_invite.id;
   return jsonb_build_object('workspace_id', v_invite.workspace_id);
+end;
+$$;
+
+
+create or replace function public.nexo_manage_workspace_member(
+  p_workspace_id uuid,
+  p_user_id uuid,
+  p_role text
+)
+returns jsonb language plpgsql security definer set search_path = public
+as $$
+declare
+  v_member public.workspace_members%rowtype;
+  v_actor_role text;
+begin
+  if p_role not in ('admin','editor','viewer') then
+    raise exception 'Rol de miembro no válido.' using errcode = '22023';
+  end if;
+  select role into v_actor_role
+  from public.workspace_members
+  where workspace_id = p_workspace_id and user_id = auth.uid();
+  if coalesce(v_actor_role, '') not in ('owner','admin') then
+    raise exception 'Solo el propietario o un administrador puede gestionar el equipo.' using errcode = '42501';
+  end if;
+  if auth.uid() = p_user_id then
+    raise exception 'No puedes cambiar tu propio rol.' using errcode = '42501';
+  end if;
+  select * into v_member
+  from public.workspace_members
+  where workspace_id = p_workspace_id and user_id = p_user_id
+  for update;
+  if not found then
+    raise exception 'El colaborador no pertenece a este espacio.' using errcode = 'P0002';
+  end if;
+  if v_member.role = 'owner' then
+    raise exception 'El propietario principal no puede ser modificado desde esta pantalla.' using errcode = '42501';
+  end if;
+  if v_actor_role = 'admin' and (v_member.role = 'admin' or p_role = 'admin') then
+    raise exception 'Solo el propietario puede administrar el rol de administrador.' using errcode = '42501';
+  end if;
+  update public.workspace_members
+  set role = p_role
+  where workspace_id = p_workspace_id and user_id = p_user_id;
+  return jsonb_build_object('workspace_id', p_workspace_id, 'user_id', p_user_id, 'email', v_member.user_email, 'role', p_role);
+end;
+$$;
+
+create or replace function public.nexo_remove_workspace_member(
+  p_workspace_id uuid,
+  p_user_id uuid
+)
+returns jsonb language plpgsql security definer set search_path = public
+as $$
+declare
+  v_member public.workspace_members%rowtype;
+  v_actor_role text;
+begin
+  select role into v_actor_role
+  from public.workspace_members
+  where workspace_id = p_workspace_id and user_id = auth.uid();
+  if coalesce(v_actor_role, '') not in ('owner','admin') then
+    raise exception 'Solo el propietario o un administrador puede gestionar el equipo.' using errcode = '42501';
+  end if;
+  select * into v_member
+  from public.workspace_members
+  where workspace_id = p_workspace_id and user_id = p_user_id
+  for update;
+  if not found then
+    raise exception 'El colaborador no pertenece a este espacio.' using errcode = 'P0002';
+  end if;
+  if v_member.role = 'owner' then
+    raise exception 'No se puede retirar al propietario principal.' using errcode = '42501';
+  end if;
+  if v_actor_role = 'admin' and v_member.role = 'admin' and auth.uid() <> p_user_id then
+    raise exception 'Un administrador no puede retirar a otro administrador.' using errcode = '42501';
+  end if;
+  delete from public.workspace_members
+  where workspace_id = p_workspace_id and user_id = p_user_id;
+  return jsonb_build_object('workspace_id', p_workspace_id, 'user_id', p_user_id, 'removed', true);
+end;
+$$;
+
+create or replace function public.nexo_revoke_workspace_invite(p_invite_id uuid)
+returns jsonb language plpgsql security definer set search_path = public
+as $$
+declare
+  v_invite public.workspace_invites%rowtype;
+  v_actor_role text;
+begin
+  select * into v_invite from public.workspace_invites
+  where id = p_invite_id
+  for update;
+  if not found then
+    raise exception 'No se encontró la invitación.' using errcode = 'P0002';
+  end if;
+  select role into v_actor_role from public.workspace_members
+  where workspace_id = v_invite.workspace_id and user_id = auth.uid();
+  if coalesce(v_actor_role, '') not in ('owner','admin') then
+    raise exception 'No tienes permisos para revocar invitaciones.' using errcode = '42501';
+  end if;
+  if v_invite.role = 'admin' and v_actor_role <> 'owner' then
+    raise exception 'Solo el propietario puede revocar una invitación de administrador.' using errcode = '42501';
+  end if;
+  if v_invite.accepted_at is not null then
+    raise exception 'La invitación ya fue aceptada.' using errcode = '22023';
+  end if;
+  if v_invite.revoked_at is null then
+    update public.workspace_invites set revoked_at = now() where id = p_invite_id;
+  end if;
+  return jsonb_build_object('id', p_invite_id, 'revoked', true);
+end;
+$$;
+
+create or replace function public.nexo_mark_domain_dns_verified(p_domain_id uuid)
+returns jsonb language plpgsql security definer set search_path = public
+as $$
+declare
+  v_domain public.custom_domains%rowtype;
+begin
+  select * into v_domain from public.custom_domains
+  where id = p_domain_id
+  for update;
+  if not found then
+    raise exception 'No se encontró el dominio.' using errcode = 'P0002';
+  end if;
+  if not public.nexo_has_role(v_domain.workspace_id, array['owner','admin']) then
+    raise exception 'Solo el propietario o un administrador puede verificar dominios.' using errcode = '42501';
+  end if;
+  if v_domain.status = 'removed' then
+    raise exception 'El dominio fue retirado.' using errcode = '22023';
+  end if;
+  if v_domain.verified_at is null then
+    update public.custom_domains
+    set status = 'verifying', verified_at = now(), updated_at = now()
+    where id = p_domain_id;
+  end if;
+  return jsonb_build_object(
+    'id', p_domain_id,
+    'domain', v_domain.domain,
+    'status', 'verifying',
+    'verified_at', coalesce(v_domain.verified_at, now())
+  );
 end;
 $$;
 
@@ -434,8 +582,9 @@ create policy analytics_read_member on public.analytics_events for select to aut
 using (public.nexo_is_member(workspace_id));
 
 drop policy if exists domains_read_member on public.custom_domains;
-create policy domains_read_member on public.custom_domains for select to authenticated
-using (public.nexo_is_member(workspace_id));
+drop policy if exists domains_read_admin on public.custom_domains;
+create policy domains_read_admin on public.custom_domains for select to authenticated
+using (public.nexo_has_role(workspace_id, array['owner','admin']));
 drop policy if exists domains_create_admin on public.custom_domains;
 create policy domains_create_admin on public.custom_domains for insert to authenticated
 with check (public.nexo_has_role(workspace_id, array['owner','admin']) and exists (select 1 from public.projects p where p.id = custom_domains.project_id and p.workspace_id = custom_domains.workspace_id));
@@ -444,7 +593,7 @@ create policy invites_read_admin on public.workspace_invites for select to authe
 using (public.nexo_has_role(workspace_id, array['owner','admin']));
 drop policy if exists invites_create_admin on public.workspace_invites;
 create policy invites_create_admin on public.workspace_invites for insert to authenticated
-with check (invited_by = auth.uid() and public.nexo_has_role(workspace_id, array['owner','admin']));
+with check (invited_by = auth.uid() and public.nexo_has_role(workspace_id, array['owner','admin']) and (role <> 'admin' or public.nexo_has_role(workspace_id, array['owner'])));
 
 -- Storage bucket is public for published image URLs; uploads and deletes remain workspace-scoped.
 insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)
@@ -485,6 +634,15 @@ revoke all on function public.nexo_get_published_site(text) from public;
 grant execute on function public.nexo_get_published_site(text) to anon, authenticated;
 revoke all on function public.nexo_record_public_event(text,text,text,text) from public;
 grant execute on function public.nexo_record_public_event(text,text,text,text) to anon, authenticated;
+
+revoke all on function public.nexo_manage_workspace_member(uuid,uuid,text) from public;
+grant execute on function public.nexo_manage_workspace_member(uuid,uuid,text) to authenticated;
+revoke all on function public.nexo_remove_workspace_member(uuid,uuid) from public;
+grant execute on function public.nexo_remove_workspace_member(uuid,uuid) to authenticated;
+revoke all on function public.nexo_revoke_workspace_invite(uuid) from public;
+grant execute on function public.nexo_revoke_workspace_invite(uuid) to authenticated;
+revoke all on function public.nexo_mark_domain_dns_verified(uuid) from public;
+grant execute on function public.nexo_mark_domain_dns_verified(uuid) to authenticated;
 revoke all on function public.nexo_accept_workspace_invite(text) from public;
 grant execute on function public.nexo_accept_workspace_invite(text) to authenticated;
 

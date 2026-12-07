@@ -46,13 +46,22 @@ Las invitaciones generan un enlace para compartir manualmente; no se envía corr
 
 ## 4. Dominios propios
 
-El panel registra una solicitud de dominio y su estado inicial awaiting_provider_setup. La asociación real requiere:
-- añadir el dominio personalizado al sitio desde Netlify;
-- crear los registros DNS que indique Netlify;
-- esperar la validación y el certificado HTTPS;
-- actualizar el estado de la solicitud cuando el proveedor confirme el dominio.
+El panel genera un token de verificación TXT por dominio. El flujo es:
 
-Esta entrega no modifica DNS ni llama a la API administrativa de Netlify. No anuncies un dominio como activo solo porque figure en la lista.
+1. Registra el dominio desde el panel Cloud.
+2. Crea el registro TXT con el nombre y el valor exactos que muestra el panel. El nombre suele verse así: `_nexo-verify.tudominio.com`; el valor empieza por `nexodigital-verification=`.
+3. Espera la propagación DNS y pulsa **Verificar DNS**. El backend consulta el registro TXT y compara el token.
+4. Cuando cambia a `verifying`, la propiedad del dominio está comprobada. **No significa que la miniweb ya se sirva desde ese dominio ni que exista un certificado HTTPS.**
+
+Después de verificar la propiedad:
+- Añade el dominio al sitio desde Netlify.
+- Para un subdominio como `www.tudominio.com`, configura el CNAME que indique Netlify.
+- Para el dominio raíz `tudominio.com`, sigue los registros A, ALIAS o ANAME que indique Netlify y tu proveedor DNS; no todos los DNS admiten CNAME en la raíz.
+- Espera la validación y el certificado HTTPS en Netlify.
+
+`NETLIFY_DOMAIN_TARGET` es opcional y se muestra como orientación para subdominios cuando está configurado. Esta entrega no llama a la API administrativa de Netlify, no modifica DNS y no marca el dominio como `active` automáticamente.
+
+No anuncies un dominio como activo solo porque el TXT haya sido validado.
 
 ## 5. Planes y cobros
 
@@ -74,14 +83,18 @@ Antes de cobrar, elige y abre una cuenta de proveedor de pagos apto para tu empr
 - No hay checkout, renovaciones, facturación fiscal ni reembolsos.
 - La seguridad depende de aplicar la migración sin omitir políticas y de configurar correctamente Auth en Supabase.
 
-## 7. Comprobaciones antes de pasar a producción
+## 7. Exportación de datos
 
-- Dos cuentas separadas y una invitación con cada rol.
+En el panel Cloud, el propietario o administrador puede descargar una copia JSON del espacio de trabajo. Incluye los datos actuales de proyectos, lista de miembros, dominios y plan. No incluye hashes/tokens de invitación ni el historial completo de snapshots; conserva las versiones desde el panel mientras el servicio esté activo. Esta descarga es una exportación de portabilidad, no sustituye una política de backups gestionados.
+
+## 8. Comprobaciones antes de pasar a producción
+
+- Dos cuentas separadas y una invitación con cada rol; cambiar/quitar colaboradores y revocar invitaciones.
 - Pruebas de RLS: aislamiento de workspaces y permisos de viewer/editor/admin.
 - Confirmación de correo, recuperación de contraseña y renovación de sesión.
 - Guardado, lectura, publicación, retirada y restauración de versiones.
 - Límite Free y eventos de analítica.
-- Prueba de cargas grandes, exportación y recuperación.
-- DNS, HTTPS y dominio personalizado en un entorno real.
+- Prueba de cargas grandes, exportación del espacio y recuperación.
+- Registro TXT de dominio, asociación Netlify, DNS CNAME y HTTPS en un entorno real.
 - Revisión legal de privacidad/cookies y condiciones de servicio.
 - Integración de pasarela y webhooks antes de cobrar.

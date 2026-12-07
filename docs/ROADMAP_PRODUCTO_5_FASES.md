@@ -82,20 +82,21 @@ Pruebas manuales aún necesarias:
 
 Implementado en código:
 - Autenticación de correo/contraseña con Supabase Auth y renovación de sesión en el cliente.
-- Espacios de trabajo y roles owner/admin/editor/viewer; invitaciones por enlace con token aleatorio hasheado y expiración de 7 días.
+- Espacios de trabajo y roles owner/admin/editor/viewer; listado de miembros, cambio/retiro de colaboradores e invitaciones revocables con token aleatorio hasheado y expiración de 7 días.
 - Esquema PostgreSQL multi-tenant con RLS por membresía, políticas para proyectos, dominios, versiones, analítica e invitaciones.
 - Sincronización de proyectos entre Studio y nube; snapshots automáticos e historial con restauración.
 - Publicar/retirar miniweb con ruta pública /p/:slug.
 - Eventos de visita/clic para analítica básica, sin guardar IP y con límite por proyecto.
-- Registro de solicitudes de dominios propios y esquema de suscripciones/planes; el plan Free limita a 3 proyectos por espacio.
+- Registro y verificación de propiedad de dominios mediante TXT DNS; asociación Netlify y TLS siguen manuales. Esquema de suscripciones/planes; el plan Free limita a 3 proyectos por espacio.
 - Subida de imágenes PNG/JPG/WebP al bucket de Supabase Storage por workspace (hasta 4 MB por archivo), con URL pública para las páginas publicadas.
 - Recuperación/cambio de contraseña desde el panel Cloud y retorno al Studio de proyectos sincronizados.
 - Build estático en dist; funciones Netlify, migraciones, pruebas y archivos de configuración quedan fuera de los archivos publicados.
+- Exportación JSON de workspace para owner/admin con datos actuales de proyectos, miembros, dominios y plan (sin tokens de invitación ni snapshots completos).
 
 Pendiente de configuración/implementación antes de producción:
 - Crear proyecto Supabase, aplicar la migración y configurar las variables públicas de Auth/API en Netlify.
-- Verificar registros, confirmación de correo, invitaciones y aislamiento entre dos cuentas reales.
-- Eliminación/exportación de cuenta y políticas de retención/backups.
+- Verificar registros, confirmación de correo, invitaciones, roles y aislamiento entre dos cuentas reales.
+- Eliminación de cuenta y políticas de retención/backups; la exportación del estado actual del workspace ya está disponible, pero aún no incluye el historial completo de versiones.
 - Automatización de verificación y asociación de dominios con la API del proveedor de hosting.
 - Elegir pasarela apropiada para el negocio, checkout seguro, webhooks firmados, renovaciones, facturación y conciliación; actualmente no se cobran pagos.
 - Políticas de privacidad/consentimiento, soporte, alertas y monitoreo de producción.
