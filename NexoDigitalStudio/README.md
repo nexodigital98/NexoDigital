@@ -6,7 +6,7 @@ Studio es un creador local-first para tarjetas digitales y mini páginas de pres
 Sirve la carpeta NexoDigitalStudio desde HTTPS o localhost. La PWA, los módulos ES y el Service Worker necesitan un origen seguro. Abre index.html mediante un servidor; file:// no es compatible con la PWA.
 
 ## Funciones
-- Presets para más de 35 sectores.
+- Presets para las 40 plantillas existentes y perfil general.\n- Importación de textos, servicios y redes desde el JSON de las plantillas heredadas; acceso al diseño HTML original como referencia.
 - Edición de identidad, contacto, marca, fotos y galería.
 - Bloques: presentación, servicios, sobre nosotros, galería, catálogo, testimonios, horarios, ubicación, FAQ y contacto.
 - Ocultar, duplicar, eliminar y reordenar bloques con arrastre o controles.
