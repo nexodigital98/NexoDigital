@@ -7,12 +7,12 @@ const sql = fs.readFileSync(path.join(__dirname, "..", "supabase", "migrations",
 
 test("la migración crea las entidades SaaS esenciales", () => {
   for (const table of ["workspaces", "workspace_members", "workspace_subscriptions", "projects", "project_versions", "analytics_events", "custom_domains", "workspace_invites", "billing_events"]) {
-    assert.ok(sql.includes(\`create table if not exists public.\${table}\`), table);
+    assert.ok(sql.includes("create table if not exists public." + table), table);
   }
 });
 test("todas las tablas tenant tienen RLS activado", () => {
   for (const table of ["workspaces", "workspace_members", "workspace_subscriptions", "projects", "project_versions", "analytics_events", "custom_domains", "workspace_invites", "billing_events"]) {
-    assert.ok(sql.includes(\`alter table public.\${table} enable row level security;\`), table);
+    assert.ok(sql.includes("alter table public." + table + " enable row level security;"), table);
   }
 });
 test("los proyectos publicados son públicos y los borradores quedan limitados a miembros", () => {
