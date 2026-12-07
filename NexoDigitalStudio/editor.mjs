@@ -4,6 +4,7 @@ import {saveProfile,getProfile,listProfiles,deleteProfile} from "./store.mjs";
 import {buildOfflineHtml,buildProjectJson,buildVCardFile} from "./exporter.mjs";
 import {createHistory} from "./history.mjs";
 import {loadLegacyPreset,applyLegacyPreset} from "./legacy-adapter.mjs";
+import {saveCloudProject,loadCloudProject,rememberCloudProject} from "./cloud-client.mjs";
 const $=id=>document.getElementById(id);
 let profile=createProfile("general"),saveTimer=null,historyTimer=null,qrCodes={web:"",contact:""},dirty=false;
 const history=createHistory(profile,60);
@@ -87,7 +88,7 @@ async function init(){
  $("template").replaceChildren(...groups.map(group=>{const optgroup=document.createElement("optgroup");optgroup.label=group;TEMPLATES.filter(t=>t.group===group).forEach(t=>optgroup.append(option(t.id,t.label)));return optgroup}));
  BLOCK_TYPES.forEach(block=>$("blockType").append(option(block.type,block.label)));
  wireFields();
- $("newProfile").addEventListener("click",newProfile);$("cloneProfile").addEventListener("click",cloneProfile);$("deleteProfile").addEventListener("click",removeProfile);$("profileSelect").addEventListener("change",selectProfile);
+ $("newProfile").addEventListener("click",newProfile);$("cloneProfile").addEventListener("click",cloneProfile);$("cloudSave").addEventListener("click",async()=>{const button=$("cloudSave");button.disabled=true;setStatus("Sincronizando…","dirty");try{const item=await saveCloudProject(profile);setStatus("Sincronizado en la nube","saved");showMessage("Proyecto sincronizado. Ya aparece en el Panel SaaS con ID "+item.id,"success")}catch(error){setStatus("No se pudo sincronizar","error");showMessage(error.message+" Abre el Panel SaaS para configurar o iniciar sesión.","error")}finally{button.disabled=false}});$("deleteProfile").addEventListener("click",removeProfile);$("profileSelect").addEventListener("change",selectProfile);
  $("undo").addEventListener("click",()=>restoreHistory("undo"));$("redo").addEventListener("click",()=>restoreHistory("redo"));
  $("addBlock").addEventListener("click",()=>addBlock($("blockType").value));$("importLegacy").addEventListener("click",importLegacy);$("saveNow").addEventListener("click",saveCurrent);$("includeQrContact").addEventListener("change",()=>{updateQr();renderPrintable($("printPreview"),profile,qrCodes)});
  $("downloadVcard").addEventListener("click",()=>download("contacto-"+profile.name+".vcf",buildVCardFile(profile)));
@@ -97,6 +98,7 @@ async function init(){
  $("downloadWebQr").addEventListener("click",()=>downloadQr("web"));$("downloadContactQr").addEventListener("click",()=>downloadQr("contact"));$("printCard").addEventListener("click",()=>print("card"));$("printSheet").addEventListener("click",()=>print("sheet"));
  $("viewCard").addEventListener("click",()=>switchPreview("card"));$("viewPage").addEventListener("click",()=>switchPreview("page"));$("deviceMobile").addEventListener("click",()=>setDevice("mobile"));$("deviceDesktop").addEventListener("click",()=>setDevice("desktop"));
  const profiles=await listProfiles();if(profiles.length)profile=normalizeProfile(profiles[0]);else profile=createProfile("general");
+ const cloudId=new URLSearchParams(location.search).get("cloudProject");if(cloudId){try{const remote=await loadCloudProject(cloudId);if(remote?.data){profile=normalizeProfile(remote.data);rememberCloudProject(profile.id,remote.id,remote.workspace_id);await saveProfile(profile);showMessage("Proyecto de la nube cargado y guardado en este dispositivo.","success");history.replaceState({}, "", location.pathname)}}catch(error){showMessage("No se pudo cargar el proyecto de la nube: "+error.message,"error")}}
  history.reset(profile);populateFields();await refreshProfileList();renderPreview();updateHistoryButtons();setStatus("Listo para editar");
 }
 window.addEventListener("afterprint",()=>delete document.body.dataset.printMode);
