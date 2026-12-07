@@ -11,4 +11,4 @@ test('rechaza URLs no HTTPS',()=>assert.throws(()=>parseCode(code({...base,cal:'
 test('rechaza colores y WhatsApp inválidos',()=>{assert.throws(()=>parseCode(code({...base,c:'red'})));assert.throws(()=>parseCode(code({...base,w:'123'})))});
 test('evita rutas fuera del directorio base',()=>{assert.throws(()=>safeResolveWithin('/tmp/nexo','../secret'));assert.equal(safeResolveWithin('/tmp/nexo','Abogado'),'/tmp/nexo/Abogado')});
 test('crea slugs y fusiona datos sin perder subcampos',()=>{assert.equal(slugify('José & María'),'JOSE_MARIA');assert.deepEqual(deepMerge({tema:{a:1,b:2}},{tema:{b:3}}),{tema:{a:1,b:3}})});
-test('separa la caché del Service Worker por cliente',()=>{const sw=serviceWorkerSource('cliente-a','v1');assert.match(sw,/nexo-client-cliente-a-/);assert.match(sw,/cache\\.match\\(request\\)/);assert.match(sw,/PREFIX/)});
+test('separa la caché del Service Worker por cliente',()=>{const sw=serviceWorkerSource('cliente-a','v1');assert.match(sw,/nexo-client-cliente-a-/);assert.ok(sw.includes('cache.match(request)'));assert.match(sw,/PREFIX/)});
