@@ -78,8 +78,10 @@ function safeUrl(v){try{let u=new URL(v);return ['http:','https:'].includes(u.pr
 function initials(){return (data.name||'ND').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()}
 function qr(target,text,size=220){$(target).replaceChildren();new QRCode($(target),{text,width:size,height:size,correctLevel:QRCode.CorrectLevel.M});return $(target).querySelector('canvas')}
 function render(){
+ const savedLogo=window.profileLogo||data.logo||'';
+ const savedCover=window.profileCover||data.cover||'';
  data=Object.fromEntries(['name','role','tagline','phone','wa','email','address','url','about','services','color'].map(k=>[k,$(k).value.trim()]));
- data.logo=window.profileLogo||data.logo||'';data.cover=window.profileCover||data.cover||'';
+ data.logo=savedLogo;data.cover=savedCover;
  document.documentElement.style.setProperty('--accent',data.color);
  $('pName').textContent=$('sName').textContent=data.name||'Tu negocio';$('pRole').textContent=data.role||'Tu profesión';$('pTagline').textContent=data.tagline||'';$('sAbout').textContent=data.about||'';
  $('sAddress').textContent=data.address?'📍 '+data.address:'';
@@ -88,7 +90,7 @@ function render(){
  let tel=data.phone.replace(/[^+\d]/g,'');$('call').hidden=!tel;$('call').href=tel?'tel:'+tel:'#';
  let wa=(data.wa||data.phone).replace(/\D/g,'');$('whatsapp').hidden=!wa;$('whatsapp').href=wa?'https://wa.me/'+wa:'#';
  let url=safeUrl(data.url);$('siteLink').hidden=!url;$('siteLink').href=url||'#';
- if(data.logo){$('avatar').textContent='';$('avatar').style.backgroundImage='url("'+data.logo+'")';$('avatar').style.backgroundSize='cover';$('printLogo').innerHTML='<img src="'+data.logo+'" alt="">'}else{$('avatar').style.backgroundImage='';$('avatar').textContent=initials();$('printLogo').textContent=initials()}
+ if(imageData(data.logo)){$('avatar').textContent='';$('avatar').style.backgroundImage='url("'+data.logo+'")';$('avatar').style.backgroundSize='cover';const img=document.createElement('img');img.src=data.logo;img.alt='';img.width=90;img.height=90;$('printLogo').replaceChildren(img)}else{$('avatar').style.backgroundImage='';$('avatar').textContent=initials();$('printLogo').textContent=initials()}
  $('cover').style.backgroundImage=data.cover?'url("'+data.cover+'")':'linear-gradient(135deg,'+data.color+',#164e63)';
  $('printName').textContent=data.name;$('printRole').textContent=data.role;$('printPhone').textContent=data.phone;$('printEmail').textContent=data.email;$('printUrl').textContent=url;
  $('printFullName').textContent=data.name;$('printTagline').textContent=data.tagline;$('printAbout').textContent=data.about;$('printAddress').textContent=data.address;$('printContact').textContent=[data.phone,data.email].filter(Boolean).join(' · ');
