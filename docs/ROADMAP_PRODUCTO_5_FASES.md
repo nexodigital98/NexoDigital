@@ -1,48 +1,95 @@
-# NexoDigital — plan de cinco fases
+# NexoDigital — estado de fases 1 a 5
 
-## Producto
-NexoDigital será un creador especializado de tarjetas digitales con miniweb, QR, versión offline e impresión; no un constructor genérico de sitios.
+## Objetivo del producto
 
-## Fase 1 — Estabilización y seguridad
-- Validar código de cliente, plantilla permitida, nombres, color, teléfonos y enlaces.
-- Evitar rutas fuera del proyecto y no borrar carpetas de clientes al regenerar.
-- Escapar los datos insertados en HTML; validar URLs y colores antes de aplicarlos.
-- Proteger postMessage por origen/fuente y evitar innerHTML con datos de usuarios.
-- Optimizar imágenes, rutas relativas y respaldos.
+Un creador especializado de tarjetas digitales profesionales con miniweb, bloques editables, QR, una copia consultable offline e impresión. No pretende sustituir un constructor web genérico.
 
-## Fase 2 — Motor compartido
-- Esquema JSON versionado para identidad, tema, enlaces y secciones.
-- Runtime único y presets por nicho en lugar de copias de lógica.
-- Bloques reutilizables: perfil, servicios, galería, catálogo, horarios, ubicación, testimonios, FAQ y CTA.
-- Exportación estática independiente con runtime y recursos incluidos.
+## Estado de esta rama
 
-## Fase 3 — Editor visual
-- Añadir, eliminar, duplicar, ocultar y ordenar bloques.
-- Vista previa móvil/escritorio en tiempo real.
-- Compresión de imágenes, autoguardado, historial y restauración.
-- Validación de formularios y previsualización antes de publicar.
+Las bases de las fases 1–4 están implementadas en feature/nexodigital-product-mvp. No se han fusionado en main. CI ejecuta pruebas automáticas y una auditoría de las 40 plantillas; la aceptación final todavía requiere pruebas manuales en navegador, teléfonos y una impresora real.
 
-## Fase 4 — Offline, QR e impresión
-- Service Worker con caché aislada por cliente, versionado y actualización controlada.
-- Precargar HTML, CSS, JS, JSON, imágenes y fuentes necesarias.
-- QR web (URL) y QR vCard (contacto).
-- HTML autónomo para uso offline desde archivos.
-- Tarjeta física 90 × 55 mm y ficha A4 con QR; pruebas reales de escaneo e impresión.
+### Fase 1 — Estabilización, compatibilidad y seguridad
 
-## Fase 5 — SaaS y cobros
-- Autenticación, roles y aislamiento multi-cliente.
-- Base de datos, almacenamiento de imágenes, slugs y dominios personalizados.
-- Publicación automática, rollback, respaldo y exportación de datos.
-- Planes, límites, pagos, webhooks verificados, renovaciones y suspensión.
-- Estadísticas de visitas/clics, soporte, privacidad y auditoría.
+Implementado:
+- Allowlist de 40 plantillas y validación de contenido, color, WhatsApp, Calendly, Base64 y rutas en el generador.
+- Generación en directorio temporal y movimiento atómico; no sobrescribe una entrega existente.
+- Copia local de nexus-cms.js y formulario.js dentro de cada cliente generado.
+- CMS compatible con propiedades heredadas de colores, textos especiales, imágenes, redes y orden/visibilidad de secciones.
+- Formulario compatible con radio, select, precarga data-qid, webhook HTTPS, WhatsApp y Calendly.
+- Sanitización de textos, validación de URLs, contraste, imágenes raster y protección del mensaje live-preview por origen y ventana padre.
+- Pruebas unitarias y de integración para generador, CMS/formulario y datos.
 
-## Tiempo estimado (un desarrollador full-stack a tiempo completo)
-- MVP asistido vendible (sin autoservicio): 40–60 horas / 1 semana intensa, sujeto a pruebas con clientes.
-- V1 robusta (motor común, editor, offline, exportación y QA): 160–240 horas / 4–6 semanas.
-- SaaS multiusuario con autenticación, base de datos, dominios y pagos: 320–500 horas acumuladas / 8–12 semanas o más.
+Pendiente de verificación externa:
+- Revisión de seguridad independiente y pruebas de penetración.
+- Revisar manualmente formularios de las 40 plantillas y todos los webhooks reales.
+- Rate-limit, protección anti-spam y recepción segura requieren backend (fase 5).
 
-## Lanzamiento en siete días
-Sí para comenzar a vender el servicio personalizado y asistido; no para prometer una plataforma SaaS terminada. Semana recomendada: (1) seleccionar tres nichos y definir alcance; (2) completar contenido y precios; (3) probar QR/vCard/offline/impresión; (4) revisar móviles, seguridad y rendimiento; (5) publicar tres demos; (6) piloto con usuarios reales; (7) catálogo comercial, proceso de pedido y primeras ventas.
+### Fase 2 — Motor común y plantillas
 
-## Límites técnicos que deben comunicarse
-Un QR no puede transportar una miniweb con fotos de manera práctica. El QR vCard guarda datos de contacto; el QR web guarda una URL. Una PWA necesita su primera carga con conexión y en HTTPS/localhost para poder almacenarse. El HTML autónomo abre offline, pero WhatsApp, mapas, redes y demás enlaces externos necesitan internet.
+Implementado:
+- Esquema JSON versionado (v2) para identidad, tema, contacto, medios y bloques.
+- 40 presets asociados a las carpetas heredadas.
+- Adaptador para importar los campos comunes desde data/content.json (nombre, profesión, descripción, servicios, color, redes y secciones).
+- Renderizadores compartidos para tarjeta, miniweb y ficha de impresión.
+- Biblioteca de bloques: presentación, servicios, nosotros, galería, catálogo, horarios, ubicación, testimonios, FAQ y contacto.
+- Las 40 páginas originales se conservan y pueden abrirse como referencia.
+
+Límite explícito:
+- El editor común no reconstruye exactamente todos los layouts HTML antiguos como bloques editables. Importa el contenido común y ofrece su propio conjunto de estilos y bloques; el diseño heredado se abre aparte como referencia.
+
+### Fase 3 — Editor visual
+
+Implementado:
+- Crear, clonar, eliminar, importar y exportar proyectos.
+- Edición de datos, logo, portada, galería y color.
+- Añadir, editar, ocultar, duplicar, eliminar y ordenar bloques por arrastre o controles.
+- Vista previa en vivo de tarjeta y miniweb con selector móvil/escritorio.
+- Tres estilos visuales: moderno, corporativo y editorial.
+- Autoguardado local con IndexedDB y fallback localStorage.
+- Validación previa a exportar y límites de imagen/proyecto.
+
+Pendiente:
+- Historial de versiones/undo-redo y restauración de snapshots.
+- Edición inline directa sobre la previsualización y controles de diseño más avanzados.
+- Pruebas de accesibilidad y usabilidad con clientes.
+
+### Fase 4 — Offline, QR e impresión
+
+Implementado:
+- Service Worker del Studio con caché versionada de sus módulos.
+- Para sitios generados: manifiesto offline-assets.json, caché aislada por cliente, lista de recursos requeridos y límite de precarga.
+- QR web (URL) y QR vCard (contacto), descarga PNG y VCF.
+- HTML autónomo con contenido, imágenes raster locales y QR incrustados para consulta sin internet.
+- Imprimir tarjeta (90 × 55 mm) y ficha A4.
+- Las imágenes remotas se omiten de la copia HTML offline y se avisa al usuario.
+
+Límites que se deben explicar:
+- Un QR web transporta una URL; la primera apertura remota necesita internet.
+- El QR vCard transporta texto de contacto, no fotos ni toda la miniweb.
+- El HTML autónomo es el formato que contiene datos e imágenes para abrir sin conexión.
+- WhatsApp, mapas, redes, correo, calendarios y formularios remotos necesitan internet.
+- El Service Worker requiere HTTPS/localhost y una primera visita online. La exportación HTML autónoma puede abrirse como archivo local.
+
+Pruebas manuales aún necesarias:
+- Escaneo QR en Android/iOS con diferentes apps de cámara.
+- Prueba modo avión de la PWA y del HTML exportado.
+- Tirada de prueba de tarjeta 90 × 55 mm y ficha A4, confirmando tamaño y legibilidad.
+- Comprobar límites de almacenamiento/caché en dispositivos con poco espacio.
+
+### Fase 5 — SaaS y cobros (fuera de esta entrega)
+
+- Autenticación, roles, aislamiento multi-cliente y base de datos.
+- Almacenamiento de imágenes, slugs y dominios propios.
+- Publicación, versiones, rollback, copias de seguridad y exportación.
+- Planes, pagos, webhooks firmados, renovaciones y facturación.
+- Analítica, privacidad, soporte, límites de uso y monitoreo.
+
+## Comandos de verificación
+
+npm test
+
+npm run audit:templates
+
+## Decisión de producción
+
+Esta rama es una beta técnica verificable, todavía no una aprobación automática de producción. La publicación comercial asistida es posible después de completar las pruebas manuales de QR, offline e impresión. El SaaS autoservicio sigue reservado para la fase 5.
