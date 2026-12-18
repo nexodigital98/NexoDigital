@@ -1,794 +1,168 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-    <!-- ─────────────────────────────────────────────────────────────────
-       index.html — Toda la página está aquí.
-       Si quieres cambiar textos o precios, solo busca la palabra
-       que quieres cambiar con Ctrl+F y la editas directamente.
-    ───────────────────────────────────────────────────────────────── -->
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    
-    <!-- Aquí cambias el título que aparece en la pestaña del navegador y en Google -->
-    <title>NexoDigital | Tarjetas digitales con QR para tu negocio</title>
-    <link rel="icon" type="image/png" href="img/logos/NEXUS%20DIGITAL.png">
-    <!-- Aquí va el texto que Google muestra debajo del título en los resultados de búsqueda -->
-    <meta name="description" content="Crea una tarjeta digital profesional para tu negocio con mini página, código QR imprimible y versión HTML offline. Elige una plantilla y personalízala.">
-    <!-- Palabras clave para Google, puedes añadir más separadas por comas -->
-    <meta name="keywords" content="tarjeta digital, tarjeta de presentación digital, código QR, mini página web, tarjeta virtual, tarjeta imprimible, Ecuador">
-    <meta name="author" content="Nexus Digital">
-    
-    <!-- Fuentes de letra — no toques esto, son las que le dan el estilo futurista a la página -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=Outfit:wght@300;400;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Librería de iconos (el WhatsApp, Instagram, etc que ves en los botones) — no toques -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Aquí se conecta el archivo style.css que tiene todos los colores y diseño -->
-    <link rel="stylesheet" href="style.css">
-
-    <!-- ─── PWA / MOBILE ──────────────────────────────────────────────── -->
-    <meta name="theme-color" content="#00E5FF">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Nexus Digital">
-    <link rel="apple-touch-icon" href="img/logos/LOGO.png">
-    <link rel="manifest" href="manifest.json">
-    <!-- ─────────────────────────────────────────────────────────────── -->
-<link rel="preload" as="image" href="img/bg/fondo_tarjeta_digital_web.png" fetchpriority="high">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1728">
+  <meta name="description" content="Crea una tarjeta digital profesional para tu negocio. Explora 40 plantillas por sector, personaliza tu presentación, comparte tu QR y publica tu mini página.">
+  <meta name="keywords" content="tarjeta digital, tarjeta de presentación, QR, mini página web, tarjeta profesional, plantillas para negocios, Ecuador">
+  <meta property="og:title" content="NexoDigital | Tu negocio, en una tarjeta digital">
+  <meta property="og:description" content="Elige entre 40 plantillas profesionales. Personaliza tu tarjeta, comparte tu QR y presenta todos tus servicios.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/img/logos/NEXUS%20DIGITAL.png">
+  <link rel="icon" href="/img/logos/NEXUS%20DIGITAL.png" type="image/png">
+  <link rel="apple-touch-icon" href="/img/logos/NEXUS%20DIGITAL.png">
+  <link rel="stylesheet" href="/home.css">
+  <title>NexoDigital | Tarjetas digitales profesionales con QR</title>
 </head>
 <body>
-
-    <!-- Luces de fondo azul/cyan que se mueven suavemente — son puramente decorativas -->
-    <div class="background-glow">
-        <div class="glow-orb orb-1"></div>
-        <div class="glow-orb orb-2"></div>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/" aria-label="NexoDigital, página principal">
+        <img src="/img/logos/NEXUS%20DIGITAL.png" alt="" width="44" height="44">
+        <span>Nexo<span class="brand-accent">Digital</span><small>Tarjetas digitales profesionales</small></span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Abrir menú">☰</button>
+      <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
+        <a href="#plantillas">Plantillas</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#incluye">Qué incluye</a>
+        <a href="#modalidades">Modalidades</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="nav-login" href="/NexoDigitalStudio/cloud.html">Mi cuenta</a>
+        <a class="button button-primary button-small" href="#plantillas">Explorar diseños <span aria-hidden="true">→</span></a>
+      </div>
     </div>
+  </header>
 
-    <!-- ─── PANTALLA 1: LA TARJETA DIGITAL ───────────────────────────────
-       Esto es lo primero que ve el cliente al abrir la página.
-       Es la tarjeta animada que gira al hacer clic en "Más Información".
-    ──────────────────────────────────────────────────────────────────── -->
-    <section id="card-screen">
-        <div class="perspective-container">
-            <!-- Contenedor de la tarjeta con efecto 3D -->
-            <div class="business-card" id="my-card">
-                
-                <!-- Cara frontal de la tarjeta -->
-                <div class="card-face card-front">
-                    <div class="fut-card-body">
-
-                        <!-- Efecto de brillo dorado animado — decorativo -->
-                        <div class="shimmer-layer"></div>
-
-                        <!-- Las 4 esquinas doradas decorativas de la tarjeta -->
-                        <div class="card-corner tl"></div>
-                        <div class="card-corner tr"></div>
-                        <div class="card-corner bl"></div>
-                        <div class="card-corner br"></div>
-
-                        <div class="fut-card-inner">
-
-                            <!-- El logo que aparece arriba en la tarjeta
-                                 Para cambiarlo: pon tu logo en img/logos/ con el nombre NEXUS DIGITAL.png -->
-                            <div class="card-logo-container">
-                                <img src="img/logos/NEXUS%20DIGITAL.png" alt="Nexus Digital Logo" class="card-logo">
-                            </div>
-
-                            <div class="fut-bottom-zone">
-
-                                <!-- Nombre principal de la tarjeta — cámbialo por el nombre de tu negocio -->
-                                <div class="fut-name-banner">
-                                    <h2>NEXUS DIGITAL</h2>
-                                </div>
-
-                                <div class="fut-stats-group">
-                                    <!-- Frase debajo del nombre — cámbiala si quieres -->
-                                    <p class="card-slogan">Conectamos tu negocio con el mundo</p>
-                                    <div class="fut-divider"></div>
-
-                                    <!-- Iconos de redes sociales en la tarjeta
-                                         Cambia los href="https://wa.me/..." por tus propios links -->
-                                    <div class="card-socials">
-                                        <a href="https://wa.me/593986777289" target="_blank" class="social-btn" aria-label="WhatsApp">
-                                            <i class="fab fa-whatsapp"></i>
-                                        </a>
-                                        <a href="https://instagram.com/nexusdigital.ec" target="_blank" class="social-btn" aria-label="Instagram">
-                                            <i class="fab fa-instagram"></i>
-                                        </a>
-                                        <a href="https://tiktok.com/@nexusdigital.ec" target="_blank" class="social-btn" aria-label="TikTok">
-                                            <i class="fab fa-tiktok"></i>
-                                        </a>
-                                        <a href="https://linkedin.com" target="_blank" class="social-btn" aria-label="LinkedIn">
-                                            <i class="fab fa-linkedin-in"></i>
-                                        </a>
-                                    </div>
-
-                                    <!-- Botón que gira la tarjeta — el texto "Más Información" lo puedes cambiar -->
-                                    <button class="btn-flip" id="btn-flip-info">
-                                        <span>Más Información</span>
-                                        <i class="fas fa-rotate-right"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Círculo pequeño abajo de la tarjeta con las siglas del país -->
-                    <div class="bottom-rating-circle">EC</div>
-                </div>
-                
-                <!-- Cara trasera de la tarjeta (el reverso cuando gira) — solo decorativa -->
-                <div class="card-face card-back">
-                    <div class="fut-card-body">
-                        <div class="card-corner tl"></div>
-                        <div class="card-corner tr"></div>
-                        <div class="card-corner bl"></div>
-                        <div class="card-corner br"></div>
-                    </div>
-                </div>
-                                
-            </div>
+  <main id="contenido">
+    <section class="hero">
+      <div class="hero-glow hero-glow-one"></div><div class="hero-glow hero-glow-two"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> TU PRESENTACIÓN, EN UN SOLO LUGAR</div>
+          <h1>Tu negocio merece una <span>tarjeta digital</span> que destaque.</h1>
+          <p class="hero-lead">Elige un diseño creado para tu profesión o negocio. Comparte tus datos, servicios, ubicación y redes desde una tarjeta con su propia mini página y código QR.</p>
+          <div class="hero-actions">
+            <a class="button button-primary button-large" href="#plantillas">Encuentra tu plantilla <span aria-hidden="true">→</span></a>
+            <a class="button button-ghost button-large" href="#como-funciona">Conoce cómo funciona</a>
+          </div>
+          <div class="hero-proof">
+            <div><strong>40</strong><span>sectores y especialidades</span></div>
+            <div><strong>QR</strong><span>para compartir</span></div>
+            <div><strong>Offline</strong><span>copia descargable</span></div>
+          </div>
         </div>
+        <div class="hero-visual" aria-label="Ejemplo ilustrativo de tarjeta digital">
+          <div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
+          <div class="floating-label label-top"><span class="status-pulse"></span> Presentación profesional</div>
+          <div class="phone-shell">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="mock-cover"><span class="mock-brand">NEXODIGITAL</span><span class="mock-mark">ND</span></div>
+              <div class="mock-avatar">MN</div>
+              <div class="mock-profile">
+                <span class="mock-kicker">PROFESIONAL INDEPENDIENTE</span>
+                <h2>María Navarro</h2>
+                <p>Consultora y especialista</p>
+                <div class="mock-socials"><i>W</i><i>in</i><i>◎</i></div>
+                <div class="mock-more">Más información <span>↗</span></div>
+              </div>
+              <div class="mock-bottom"><span>Tarjeta digital</span><span>✦</span></div>
+            </div>
+          </div>
+          <div class="floating-label label-bottom"><span class="qr-mini">▦</span><span><strong>Un solo QR</strong><small>Para compartir tu perfil</small></span></div>
+        </div>
+      </div>
     </section>
 
-    <!-- PANTALLA 2: EL SITIO WEB COMPLETO -->
-    <main id="landing-screen">
+    <section class="trust-strip">
+      <div class="container trust-items">
+        <span><b>01</b> Diseño por sector</span><span><b>02</b> Tu información y servicios</span><span><b>03</b> QR y enlaces compartibles</span><span><b>04</b> Descarga e impresión</span>
+      </div>
+    </section>
 
-        <!-- Partículas y fondo animado -->
-        <div class="sl-particles" id="sl-particles"></div>
+    <section class="section catalog-section" id="plantillas">
+      <div class="container">
+        <div class="section-heading section-heading-row">
+          <div><div class="eyebrow eyebrow-light">CATÁLOGO DE DISEÑOS</div><h2>Encuentra la tarjeta <span>de tu sector.</span></h2><p>Explora las plantillas disponibles. Cada diseño conserva su identidad visual y está pensado para una actividad específica.</p></div>
+          <div class="catalog-count"><strong>40</strong><span>plantillas<br>sectoriales</span></div>
+        </div>
+        <div class="catalog-tools">
+          <label class="search-box"><span aria-hidden="true">⌕</span><input id="templateSearch" type="search" placeholder="Buscar profesión, negocio o servicio…" autocomplete="off" aria-label="Buscar plantillas"></label>
+          <div class="filter-row" id="categoryFilters" aria-label="Filtrar por categoría">
+            <button type="button" class="filter-chip active" data-category="Todas" aria-pressed="true">Todas</button>
+          </div>
+        </div>
+        <div class="catalog-meta"><span id="catalogResultCount">Cargando plantillas…</span><span>Selecciona una para ver su diseño original.</span></div>
+        <div class="template-grid" id="templateGrid" aria-live="polite">
+          <div class="catalog-loading">Preparando el catálogo de plantillas…</div>
+        </div>
+        <div class="catalog-empty" id="catalogEmpty" hidden>No encontramos plantillas con esa búsqueda. Prueba otro término o cambia la categoría.</div>
+      </div>
+    </section>
 
-        <button id="btn-floating-card" class="btn-floating-card" aria-label="Volver a la tarjeta" title="Ver Tarjeta Digital">
-            <i class="far fa-address-card"></i>
-            <span>Tarjeta</span>
-        </button>
+    <section class="section how-section" id="como-funciona">
+      <div class="container">
+        <div class="section-heading centered"><div class="eyebrow eyebrow-light">SENCILLO Y PRÁCTICO</div><h2>De tu actividad a una <span>presentación profesional.</span></h2><p>Una ruta clara para tener tu tarjeta lista y compartirla con tus clientes.</p></div>
+        <div class="steps-grid">
+          <article class="step-card"><span class="step-number">01</span><div class="step-icon">◫</div><h3>Elige tu diseño</h3><p>Encuentra la plantilla que corresponde a tu profesión, negocio o servicio.</p></article>
+          <article class="step-card"><span class="step-number">02</span><div class="step-icon">✎</div><h3>Personaliza tu tarjeta</h3><p>Agrega tu nombre, logo, descripción, servicios, fotos y medios de contacto.</p></article>
+          <article class="step-card"><span class="step-number">03</span><div class="step-icon">▦</div><h3>Comparte tu QR</h3><p>Entrega tu enlace y código QR. También puedes preparar una versión imprimible.</p></article>
+        </div>
+      </div>
+    </section>
 
-        <!-- BARRA DE NAVEGACIÓN -->
-        <nav class="sl-navbar" id="sl-navbar">
-            <div class="sl-nav-logo">
-                <img src="img/logos/NEXUS%20DIGITAL.png" alt="Nexus Digital" class="sl-logo-img">
-                <span>NEXUS <em>DIGITAL</em></span>
-            </div>
-            <ul class="sl-nav-links" id="nav-links">
-                <li><a href="#plantillas" style="color: var(--sl-cyan); font-weight: 700;">Tarjetas digitales</a></li>
-                <li><a href="#sobre-nosotros">Cómo funciona</a></li>
-                <li><a href="#proceso">Entrega y QR</a></li>
-                <li><a href="#servicios">Servicios adicionales</a></li>
-                <li><a href="#faq">Preguntas frecuentes</a></li>
-                <li><a href="#plantillas" class="sl-nav-cta"><i class="fas fa-id-card"></i> Crear tarjeta</a></li>
-            </ul>
-            <div class="menu-toggle" id="menu-toggle"><i class="fas fa-bars"></i></div>
-        </nav>
+    <section class="section value-section" id="incluye">
+      <div class="container value-grid">
+        <div class="value-copy"><div class="eyebrow eyebrow-light">MUCHO MÁS QUE UN CONTACTO</div><h2>Tu tarjeta es la entrada a <span>tu negocio.</span></h2><p>Reúne lo esencial en la tarjeta y amplía la información en una mini página para que tus clientes sepan qué ofreces y cómo encontrarte.</p><a class="text-link" href="#plantillas">Explorar las 40 plantillas <span>→</span></a></div>
+        <div class="value-list">
+          <article><span class="value-icon">◉</span><div><h3>Tarjeta de presentación</h3><p>Nombre, profesión, logo, foto, contacto y redes sociales.</p></div></article>
+          <article><span class="value-icon">▤</span><div><h3>Mini página informativa</h3><p>Servicios, especialidades, horarios, ubicación, galería y preguntas frecuentes.</p></div></article>
+          <article><span class="value-icon">▦</span><div><h3>Código QR y enlaces</h3><p>Comparte tu presentación desde el teléfono, redes o material impreso.</p></div></article>
+          <article><span class="value-icon">⇩</span><div><h3>Descarga e impresión</h3><p>Prepara archivos descargables y una copia HTML autónoma para usar sin conexión después de guardarla.</p></div></article>
+        </div>
+      </div>
+    </section>
 
+    <section class="section options-section" id="modalidades">
+      <div class="container">
+        <div class="section-heading centered"><div class="eyebrow eyebrow-light">ELIGE CÓMO EMPEZAR</div><h2>Una solución para <span>cada necesidad.</span></h2><p>Puedes solicitar una tarjeta lista, trabajar sobre una plantilla o consultar por una solución personalizada.</p></div>
+        <div class="options-grid">
+          <article class="option-card"><div class="option-icon">✦</div><h3>Tarjeta lista</h3><p>Cuéntanos qué necesitas y nuestro equipo prepara la tarjeta con la información de tu negocio.</p><a class="text-link" href="https://wa.me/593986777289?text=Hola%20NexoDigital%2C%20quiero%20solicitar%20mi%20tarjeta%20digital.">Solicitar información <span>→</span></a></article>
+          <article class="option-card option-featured"><div class="option-tag">AUTOGESTIÓN</div><div class="option-icon">✎</div><h3>Crear y personalizar</h3><p>Accede al constructor general para crear proyectos, guardarlos localmente y usar las herramientas de QR y exportación.</p><a class="text-link" href="/NexoDigitalStudio/index.html">Abrir NexoDigital Studio <span>→</span></a><small>Constructor general en versión beta. No sustituye los diseños sectoriales del catálogo.</small></article>
+          <article class="option-card"><div class="option-icon">◇</div><h3>Diseño personalizado</h3><p>Para empresas o profesionales que necesitan una presentación con estructura y contenido especiales.</p><a class="text-link" href="https://wa.me/593986777289?text=Hola%20NexoDigital%2C%20quiero%20consultar%20por%20un%20dise%C3%B1o%20personalizado.">Consultar por WhatsApp <span>→</span></a></article>
+        </div>
+      </div>
+    </section>
 
-        <!-- ─── SECCIÓN HERO (lo primero que ves al entrar al sitio) ──────── -->
-        <header class="sl-hero" id="hero">
-            <div class="sl-hero-bg-overlay"></div>
-            
-            <div class="sl-container sl-hero-container">
-                <div class="sl-hero-content">
+    <section class="section faq-section" id="preguntas">
+      <div class="container faq-layout">
+        <div class="section-heading"><div class="eyebrow eyebrow-light">PREGUNTAS FRECUENTES</div><h2>Antes de compartir tu <span>tarjeta.</span></h2><p>Algunas respuestas importantes sobre el QR, la mini página y el modo offline.</p></div>
+        <div class="faq-list">
+          <details><summary>¿Qué abre el código QR?</summary><p>El QR de la página abre el enlace de tu presentación. La página puede mostrar tu tarjeta y, desde allí, la información ampliada del negocio.</p></details>
+          <details><summary>¿La tarjeta funciona sin internet?</summary><p>El enlace QR necesita internet para abrir una página que está alojada en la web. La copia HTML offline puede abrirse sin conexión después de descargarla y guardarla en el dispositivo.</p></details>
+          <details><summary>¿Puedo imprimir mi tarjeta?</summary><p>El proyecto incluye formatos de impresión para tarjeta y ficha. Antes de imprimir muchas unidades, conviene revisar tamaño, márgenes y lectura del QR con una prueba física.</p></details>
+          <details><summary>¿Puedo mostrar mis servicios y ubicación?</summary><p>Sí. La mini página puede ampliar la presentación con servicios, fotografías, horarios, dirección y medios de contacto.</p></details>
+          <details><summary>¿Puedo guardar mis proyectos en una cuenta?</summary><p>NexoDigital Cloud tiene una versión inicial para cuentas y proyectos. Su flujo completo de registro, guardado y publicación debe validarse antes de ofrecerlo como servicio estable.</p></details>
+        </div>
+      </div>
+    </section>
 
-                    <!-- Notificación pequeña arriba del título
-                         Cambia "Promo de Lanzamiento Activa - Primeros 10 clientes" por lo que quieras -->
-                    <div class="sl-system-notification">
-                        <div class="sl-sys-icon"><i class="fas fa-exclamation-circle"></i></div>
-                        <div class="sl-sys-text">
-                            <span class="sl-sys-title">TARJETAS DIGITALES NEXODIGITAL</span>
-                            <span class="sl-sys-desc">Tu presentación profesional, lista para compartir con un QR</span>
-                        </div>
-                    </div>
-                    
-                    <!-- Título principal grande — cámbialo por el tuyo -->
-                    <h1 class="sl-hero-title">Crea tu tarjeta<br>digital profesional<br><span class="sl-glow-text">con código QR</span></h1>
+    <section class="final-cta">
+      <div class="container final-cta-inner"><div><div class="eyebrow">TU PRESENTACIÓN EMPIEZA AQUÍ</div><h2>Haz que te encuentren, te conozcan y te contacten.</h2><p>Encuentra el diseño adecuado para tu negocio y da el siguiente paso con NexoDigital.</p></div><a class="button button-light button-large" href="#plantillas">Explorar plantillas <span>→</span></a></div>
+    </section>
+  </main>
 
-                    <!-- Párrafo de descripción debajo del título -->
-                    <p class="sl-hero-desc">Presenta tu negocio, servicios y medios de contacto en una tarjeta moderna con mini página web. Compártela por enlace, QR o imprime tu diseño.<br>Personalizable &middot; Compartible &middot; Con opción offline.</p>
-                    
-                    <!-- Los dos botones del hero
-                         El primero abre WhatsApp — cambia el número 593986777289 por el tuyo
-                         El segundo baja al usuario a la sección de servicios -->
-                    <div class="sl-hero-actions">
-                        <a href="#plantillas" class="sl-btn-primary clip-btn"><i class="fas fa-id-card"></i><span>Elegir mi tarjeta</span></a>
-                        <a href="#sobre-nosotros" class="sl-btn-secondary clip-btn"><span>Cómo funciona</span><i class="fas fa-chevron-down"></i></a>
-                    </div>
-
-                    <!-- Las 3 estadísticas debajo de los botones
-                         Cambia el texto entre las etiquetas <span> si quieres otros números o palabras -->
-                    <div class="sl-hero-stats glass-panel">
-                        <div class="sl-stat"><span class="sl-stat-num">QR</span><span class="sl-stat-label">Para compartir</span></div>
-                    <div class="sl-stat-sep"></div>
-                    <div class="sl-stat"><span class="sl-stat-num">OFF</span><span class="sl-stat-label">Copia offline</span></div>
-                    </div>
-                </div>
-                
-                <div class="sl-hero-visual">
-                    <div class="sl-team-visual">
-                        <div class="sl-team-glow"></div>
-                        <img src="img/hero/EQUIPO.png" alt="Equipo de Especialistas Digitales" class="sl-team-img">
-                    </div>
-                </div>
-            </div>
-        </header>
-
-    <!-- ─── SECCIÓN 01: TARJETAS DIGITALES ──────────────────────────── -->
-        <section id="plantillas" class="sl-section" style="background: rgba(0, 229, 255, 0.03); border-top: 1px solid rgba(0,229,255,0.1); border-bottom: 1px solid rgba(0,229,255,0.1);">
-            <div class="sl-container">
-                <div class="sl-section-header">
-                    <div class="sl-system-tag">01 // PRODUCTO PRINCIPAL</div>
-                    <h2>Elige tu tarjeta<br><span class="sl-glow-text">digital profesional</span></h2>
-                    <p>Selecciona el diseño que mejor representa tu actividad. Entra a su editor, personaliza los datos y revisa cómo se verá antes de enviar los cambios.</p>
-                </div>
-
-                <div class="sl-services-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
-                    <!-- Plantilla 1 -->
-                    <div class="sl-service-card glass-panel clip-corner" style="padding: 0; overflow: hidden; text-align: center;">
-                        <div style="background: linear-gradient(45deg, #1A1A1A, #2A2A2A); height: 150px; display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-balance-scale" style="font-size: 50px; color: #D4AF37;"></i>
-                        </div>
-                        <div style="padding: 25px;">
-                            <h3 style="margin-bottom: 10px;">Estudio Jurídico</h3>
-                            <p style="font-size: 14px; color: var(--sl-text-dim); margin-bottom: 20px;">Diseño serio, elegante y corporativo ideal para abogados y firmas legales.</p>
-                            <a href="Abogado/admin/index.html" class="sl-btn-card clip-btn" style="width: 100%; justify-content: center;"><span>Personalízala Ahora</span> <i class="fas fa-magic"></i></a>
-                        </div>
-                    </div>
-
-                    <!-- Plantilla 2 -->
-                    <div class="sl-service-card glass-panel clip-corner" style="padding: 0; overflow: hidden; text-align: center;">
-                        <div style="background: linear-gradient(45deg, #1A1A1A, #2A2A2A); height: 150px; display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-dumbbell" style="font-size: 50px; color: #FF4500;"></i>
-                        </div>
-                        <div style="padding: 25px;">
-                            <h3 style="margin-bottom: 10px;">Fitness & Gimnasio</h3>
-                            <p style="font-size: 14px; color: var(--sl-text-dim); margin-bottom: 20px;">Estilo dinámico y enérgico diseñado para entrenadores y centros fitness.</p>
-                            <a href="GimnasioEntrenador/admin/index.html" class="sl-btn-card clip-btn" style="width: 100%; justify-content: center;"><span>Personalízala Ahora</span> <i class="fas fa-magic"></i></a>
-                        </div>
-                    </div>
-
-                    <!-- Plantilla 3 -->
-                    <div class="sl-service-card glass-panel clip-corner" style="padding: 0; overflow: hidden; text-align: center;">
-                        <div style="background: linear-gradient(45deg, #1A1A1A, #2A2A2A); height: 150px; display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-shield-alt" style="font-size: 50px; color: #4169E1;"></i>
-                        </div>
-                        <div style="padding: 25px;">
-                            <h3 style="margin-bottom: 10px;">Agencia de Seguros</h3>
-                            <p style="font-size: 14px; color: var(--sl-text-dim); margin-bottom: 20px;">Diseño limpio y confiable para brokers de seguros y agentes financieros.</p>
-                            <a href="AgenciaDeSeguros/admin/index.html" class="sl-btn-card clip-btn" style="width: 100%; justify-content: center;"><span>Personalízala Ahora</span> <i class="fas fa-magic"></i></a>
-                        </div>
-                    </div>
-
-                    <!-- Plantilla 4 -->
-                    <div class="sl-service-card glass-panel clip-corner" style="padding: 0; overflow: hidden; text-align: center;">
-                        <div style="background: linear-gradient(45deg, #1A1A1A, #2A2A2A); height: 150px; display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-utensils" style="font-size: 50px; color: #FFA500;"></i>
-                        </div>
-                        <div style="padding: 25px;">
-                            <h3 style="margin-bottom: 10px;">Restaurante Premium</h3>
-                            <p style="font-size: 14px; color: var(--sl-text-dim); margin-bottom: 20px;">Vende la experiencia gastronómica con un diseño cálido y apetitoso.</p>
-                            <a href="Restaurante/admin/index.html" class="sl-btn-card clip-btn" style="width: 100%; justify-content: center;"><span>Personalízala Ahora</span> <i class="fas fa-magic"></i></a>
-                        </div>
-                    </div>
-                    
-                    <!-- Plantilla 5 -->
-                    <div class="sl-service-card glass-panel clip-corner" style="padding: 0; overflow: hidden; text-align: center;">
-                        <div style="background: linear-gradient(45deg, #1A1A1A, #2A2A2A); height: 150px; display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-spa" style="font-size: 50px; color: #FF69B4;"></i>
-                        </div>
-                        <div style="padding: 25px;">
-                            <h3 style="margin-bottom: 10px;">Salón de Belleza & Spa</h3>
-                            <p style="font-size: 14px; color: var(--sl-text-dim); margin-bottom: 20px;">Estética pura y relajante para centros dermatológicos y estilistas.</p>
-                            <a href="PeluqueriaSalonBelleza/admin/index.html" class="sl-btn-card clip-btn" style="width: 100%; justify-content: center;"><span>Personalízala Ahora</span> <i class="fas fa-magic"></i></a>
-                        </div>
-                    </div>
-
-                    <!-- Plantilla 6 -->
-                    <div class="sl-service-card glass-panel clip-corner" style="padding: 0; overflow: hidden; text-align: center; border: 1px dashed var(--sl-cyan);">
-                        <div style="height: 150px; display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-layer-group" style="font-size: 50px; color: var(--sl-cyan); opacity: 0.5;"></i>
-                        </div>
-                        <div style="padding: 25px;">
-                            <h3 style="margin-bottom: 10px;">+35 Nichos Adicionales</h3>
-                            <p style="font-size: 14px; color: var(--sl-text-dim); margin-bottom: 20px;">Contamos con plantillas diseñadas para arquitectos, mecánicos, fotógrafos y más.</p>
-                            <a href="https://wa.me/593986777289?text=Hola!%20Deseo%20ver%20las%20otras%20plantillas%20disponibles." target="_blank" class="sl-btn-secondary clip-btn" style="width: 100%; justify-content: center;"><span>Consultar Nichos</span> <i class="fab fa-whatsapp"></i></a>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </section>
-
-            <!-- ─── SECCIÓN 01: ¿QUÉ HACEMOS? ────────────────────────────────────
-             Para cambiar el título y el párrafo, busca más abajo la etiqueta <h2> y <p>
-        ──────────────────────────────────────────────────────────────────── -->
-        <section id="sobre-nosotros" class="sl-section">
-            <div class="sl-container">
-                <div class="sl-section-header">
-                    <div class="sl-system-tag">TU PRESENCIA DIGITAL</div>
-                    <h2>Más que una tarjeta:<br><span class="sl-glow-text">tu mini página profesional</span></h2>
-                    <p>Reúne tu identidad, servicios, fotografías, ubicación y formas de contacto en un solo lugar. Tu cliente escanea el QR y encuentra la información de tu negocio.</p>
-                </div>
-
-                <div class="sl-about-grid">
-                    <div class="sl-skill-card glass-panel clip-corner">
-                        <div class="sl-skill-icon"><i class="fas fa-cogs"></i></div>
-                        <div class="sl-skill-info">
-                            <div class="sl-skill-name">Configuración Técnica</div>
-                            <div class="sl-skill-bar"><div class="sl-skill-fill" style="width:100%"></div></div>
-                            <p>Optimizamos nombres estratégicos, categorías, catálogos y botones de contacto.</p>
-                        </div>
-                    </div>
-                    <div class="sl-skill-card glass-panel clip-corner">
-                        <div class="sl-skill-icon"><i class="fas fa-bolt"></i></div>
-                        <div class="sl-skill-info">
-                            <div class="sl-skill-name">Automatización</div>
-                            <div class="sl-skill-bar"><div class="sl-skill-fill" style="width:100%"></div></div>
-                            <p>Activamos respuestas rápidas, mensajes de bienvenida/ausencia y conectamos tu ecosistema Meta.</p>
-                        </div>
-                    </div>
-                    <div class="sl-skill-card glass-panel clip-corner">
-                        <div class="sl-skill-icon"><i class="fas fa-graduation-cap"></i></div>
-                        <div class="sl-skill-info">
-                            <div class="sl-skill-name">Educación al Cliente</div>
-                            <div class="sl-skill-bar"><div class="sl-skill-fill" style="width:100%"></div></div>
-                            <p>Te capacitamos mediante videollamada para que aprendas a usar y editar tus perfiles.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="sl-achievements-grid">
-                    <div class="sl-achievement-item glass-panel">
-                        <div class="sl-ach-icon"><i class="fas fa-id-card"></i></div>
-                        <div class="sl-ach-info">
-                            <div class="sl-ach-title">Estructura de Bio y Perfil</div>
-                            <p>Optimizamos tu presencia visual con nombres estratégicos, categorías y descripción de marca.</p>
-                        </div>
-                    </div>
-                    <div class="sl-achievement-item glass-panel">
-                        <div class="sl-ach-icon"><i class="fas fa-robot"></i></div>
-                        <div class="sl-ach-info">
-                            <div class="sl-ach-title">Respuestas Automatizadas</div>
-                            <p>Mensajes de bienvenida, ausencia y respuestas rápidas para que nunca pierdas un cliente.</p>
-                        </div>
-                    </div>
-                    <div class="sl-achievement-item glass-panel">
-                        <div class="sl-ach-icon"><i class="fas fa-store"></i></div>
-                        <div class="sl-ach-info">
-                            <div class="sl-ach-title">Catálogos de Productos</div>
-                            <p>Cargamos hasta 15 productos con fotos, precios y descripciones optimizadas para vender.</p>
-                        </div>
-                    </div>
-                    <div class="sl-achievement-item glass-panel">
-                        <div class="sl-ach-icon"><i class="fas fa-link"></i></div>
-                        <div class="sl-ach-info">
-                            <div class="sl-ach-title">Integración WhatsApp + Meta</div>
-                            <p>Conectamos tu ecosistema: botones de contacto, vinculaciones y links directos personalizados.</p>
-                        </div>
-                    </div>
-                    <div class="sl-achievement-item glass-panel">
-                        <div class="sl-ach-icon"><i class="fas fa-file-pdf"></i></div>
-                        <div class="sl-ach-info">
-                            <div class="sl-ach-title">Guías Personalizadas en PDF</div>
-                            <p>Te entregamos una guía a medida para que administres tus redes con total autonomía.</p>
-                        </div>
-                    </div>
-                    <div class="sl-achievement-item glass-panel">
-                        <div class="sl-ach-icon"><i class="fas fa-video"></i></div>
-                        <div class="sl-ach-info">
-                            <div class="sl-ach-title">Capacitación en Videollamada</div>
-                            <p>Sesión en vivo donde te enseñamos a usar y editar todos tus perfiles profesionalmente.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ─── SECCIÓN 02: SERVICIOS INDIVIDUALES ──────────────────────────
-             Aquí están las 5 tarjetas de WhatsApp, Instagram, TikTok, LinkedIn y Facebook.
-             Para cambiar el precio, busca <span class="sl-price-main">$20</span>
-             Para cambiar los puntos de cada lista, edita el texto dentro de <li>
-        ──────────────────────────────────────────────────────────────────── -->
-        <section id="servicios" class="sl-section">
-            <div class="sl-container">
-                <div class="sl-section-header">
-                    <div class="sl-system-tag">02 // SERVICIOS INDIVIDUALES</div>
-                    <h2>Nuestros Servicios<br><span class="sl-glow-text">por Red Social</span></h2>
-                    <p>¿Quieres optimizar solo una plataforma? Dejamos tu perfil profesional en cualquiera de estas plataformas en un tiempo récord.</p>
-                </div>
-
-                <div class="sl-services-grid">
-                    <div class="sl-service-card glass-panel clip-corner">
-                        <div class="sl-service-header">
-                            <div class="sl-service-image"><img src="img/redes/WHATSAPP.png" alt="WhatsApp" class="sl-card-img"></div>
-                            <div class="sl-service-badge">Estrella</div>
-                        </div>
-                        <h3>WhatsApp Business</h3>
-                        <div class="sl-service-price"><span class="sl-price-main">$20</span><span class="sl-price-old">$35 USD</span></div>
-                        <ul class="sl-service-skills">
-                            <li><i class="fas fa-circle-notch"></i> Perfil de empresa optimizado</li>
-                            <li><i class="fas fa-circle-notch"></i> Catálogo hasta 15 productos</li>
-                            <li><i class="fas fa-circle-notch"></i> Mensaje de bienvenida/ausencia</li>
-                            <li><i class="fas fa-circle-notch"></i> 10 respuestas rápidas estratégicas</li>
-                            <li><i class="fas fa-circle-notch"></i> Enlace directo personalizado</li>
-                        </ul>
-                        <a href="https://wa.me/593986777289?text=Hola%20Nexo%20Digital!%20Me%20interesa%20WhatsApp%20Business." target="_blank" class="sl-btn-card clip-btn"><span>Contratar WA</span> <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                    
-                    <div class="sl-service-card glass-panel clip-corner">
-                        <div class="sl-service-header">
-                            <div class="sl-service-image"><img src="img/redes/INSTAGRAM.png" alt="Instagram" class="sl-card-img"></div>
-                        </div>
-                        <h3>Instagram Business</h3>
-                        <div class="sl-service-price"><span class="sl-price-main">$20</span><span class="sl-price-old">$30 USD</span></div>
-                        <ul class="sl-service-skills">
-                            <li><i class="fas fa-circle-notch"></i> Cuenta empresa/creador</li>
-                            <li><i class="fas fa-circle-notch"></i> Bio optimizada con SEO local</li>
-                            <li><i class="fas fa-circle-notch"></i> Botones y enlaces integrados</li>
-                            <li><i class="fas fa-circle-notch"></i> Respuestas automáticas por DM</li>
-                            <li><i class="fas fa-circle-notch"></i> 3 Portadas destacadas (Canva)</li>
-                        </ul>
-                        <a href="https://wa.me/593986777289?text=Hola%20Nexo%20Digital!%20Me%20interesa%20Instagram." target="_blank" class="sl-btn-card clip-btn"><span>Contratar IG</span> <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                    
-                    <div class="sl-service-card glass-panel clip-corner">
-                        <div class="sl-service-header">
-                            <div class="sl-service-image"><img src="img/redes/TIKTOK.png" alt="TikTok" class="sl-card-img"></div>
-                        </div>
-                        <h3>TikTok Business</h3>
-                        <div class="sl-service-price"><span class="sl-price-main">$20</span><span class="sl-price-old">$28 USD</span></div>
-                        <ul class="sl-service-skills">
-                            <li><i class="fas fa-circle-notch"></i> Perfil empresa / link activado</li>
-                            <li><i class="fas fa-circle-notch"></i> Bio estratégica y palabras clave</li>
-                            <li><i class="fas fa-circle-notch"></i> Respuestas automáticas básicas</li>
-                            <li><i class="fas fa-circle-notch"></i> Vinculación de redes</li>
-                            <li><i class="fas fa-circle-notch"></i> Estrategia para 5 primeros videos</li>
-                        </ul>
-                        <a href="https://wa.me/593986777289?text=Hola%20Nexo%20Digital!%20Me%20interesa%20TikTok." target="_blank" class="sl-btn-card clip-btn"><span>Contratar TikTok</span> <i class="fas fa-arrow-right"></i></a>
-                    </div>
-
-                    <div class="sl-service-card glass-panel clip-corner">
-                        <div class="sl-service-header">
-                            <div class="sl-service-image"><img src="img/redes/LINKEDLN.png" alt="LinkedIn" class="sl-card-img"></div>
-                        </div>
-                        <h3>LinkedIn</h3>
-                        <div class="sl-service-price"><span class="sl-price-main">$20</span><span class="sl-price-old">$40 USD</span></div>
-                        <ul class="sl-service-skills">
-                            <li><i class="fas fa-circle-notch"></i> Perfil personal u hoja empresa</li>
-                            <li><i class="fas fa-circle-notch"></i> Título estratégico y resumen</li>
-                            <li><i class="fas fa-circle-notch"></i> Historial y URL personalizada</li>
-                            <li><i class="fas fa-circle-notch"></i> Banner de portada profesional</li>
-                            <li><i class="fas fa-circle-notch"></i> Guía para 3 primeros posts</li>
-                        </ul>
-                        <a href="https://wa.me/593986777289?text=Hola%20Nexo%20Digital!%20Me%20interesa%20LinkedIn." target="_blank" class="sl-btn-card clip-btn"><span>Contratar LinkedIn</span> <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                    
-                    <div class="sl-service-card glass-panel clip-corner">
-                        <div class="sl-service-header">
-                            <div class="sl-service-image"><img src="img/redes/FACEBOOK.png" alt="Facebook" class="sl-card-img"></div>
-                        </div>
-                        <h3>Facebook Fanpage</h3>
-                        <div class="sl-service-price"><span class="sl-price-main">$20</span><span class="sl-price-old">$25 USD</span></div>
-                        <ul class="sl-service-skills">
-                            <li><i class="fas fa-circle-notch"></i> Página de Facebook completa</li>
-                            <li><i class="fas fa-circle-notch"></i> Configuración Meta Business Suite</li>
-                            <li><i class="fas fa-circle-notch"></i> Catálogo integrado desde Meta</li>
-                            <li><i class="fas fa-circle-notch"></i> Botones y llamadas de acción</li>
-                            <li><i class="fas fa-circle-notch"></i> Vinculación con Instagram</li>
-                        </ul>
-                        <a href="https://wa.me/593986777289?text=Hola%20Nexo%20Digital!%20Me%20interesa%20Facebook." target="_blank" class="sl-btn-card clip-btn"><span>Contratar Facebook</span> <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ─── SECCIÓN 03: COMBOS Y PAQUETES ───────────────────────────────
-             Los 4 combos con precio combinado.
-             Para cambiar precio: busca <span class="sl-price-main">$52</span> (o el número que sea)
-             Para cambiar qué incluye cada combo, edita los <li> dentro de cada tarjeta
-        ──────────────────────────────────────────────────────────────────── -->
-        <section id="combos" class="sl-section">
-            <div class="sl-container">
-                <div class="sl-section-header">
-                    <div class="sl-system-tag">03 // PAQUETES</div>
-                    <h2>Combos y <span class="sl-glow-text">Paquetes</span></h2>
-                    <p>Ahorra seleccionando nuestros combos de configuración múltiple. Incluimos Facebook totalmente gratis en la compra de combos de WhatsApp o Instagram. ¡Sube de Rango!</p>
-                </div>
-
-                <div class="sl-combos-grid">
-                    <div class="sl-combo-card glass-panel clip-corner">
-                        <div class="sl-combo-rank-badge rank-c">RANGO C</div>
-                        <h3>Impulso</h3>
-                        <p class="sl-combo-sub">WhatsApp Business + Instagram</p>
-                        <div class="sl-combo-price"><span class="sl-price-main">$52</span><span class="sl-price-old">$65 USD</span></div>
-                        <ul class="sl-combo-perks">
-                            <li><i class="fas fa-check"></i> WhatsApp Business optimizado</li>
-                            <li><i class="fas fa-check"></i> Instagram optimizado completo</li>
-                            <li><i class="fas fa-check"></i> <strong style="color:var(--sl-blue);">Facebook Gratis</strong> (Meta Suite)</li>
-                            <li><i class="fas fa-check"></i> Soporte durante 2 semanas</li>
-                        </ul>
-                        <a href="https://wa.me/593986777289?text=Hola%20Nexo%20Digital!%20Me%20interesa%20el%20Combo%20Standard." target="_blank" class="sl-btn-combo clip-btn">Contratar Standard</a>
-                    </div>
-                    
-                    <div class="sl-combo-card glass-panel clip-corner">
-                        <div class="sl-combo-rank-badge rank-b">RANGO B</div>
-                        <h3>Standard</h3>
-                        <p class="sl-combo-sub">WhatsApp Business + TikTok</p>
-                        <div class="sl-combo-price"><span class="sl-price-main">$50</span><span class="sl-price-old">$63 USD</span></div>
-                        <ul class="sl-combo-perks">
-                            <li><i class="fas fa-check"></i> WhatsApp Business optimizado</li>
-                            <li><i class="fas fa-check"></i> TikTok optimizado completo</li>
-                            <li><i class="fas fa-check"></i> Vinculaciones y links directos</li>
-                            <li><i class="fas fa-check"></i> Soporte durante 2 semanas</li>
-                        </ul>
-                        <a href="https://wa.me/593986777289?text=Hola%20Nexo%20Digital!%20Me%20interesa%20el%20Combo%20Standard." target="_blank" class="sl-btn-combo clip-btn">Contratar Standard</a>
-                    </div>
-                    
-                    <div class="sl-combo-card glass-panel clip-corner sl-combo-featured">
-                        <div class="sl-combo-hot">⚡ MÁS VENDIDO</div>
-                        <div class="sl-combo-rank-badge rank-a">RANGO A</div>
-                        <h3>Top 3</h3>
-                        <p class="sl-combo-sub">WA + Instagram + TikTok</p>
-                        <div class="sl-combo-price"><span class="sl-price-main">$70</span><span class="sl-price-old">$93 USD</span></div>
-                        <ul class="sl-combo-perks">
-                            <li><i class="fas fa-check"></i> WhatsApp Business optimizado</li>
-                            <li><i class="fas fa-check"></i> Instagram optimizado completo</li>
-                            <li><i class="fas fa-check"></i> TikTok optimizado completo</li>
-                            <li><i class="fas fa-check"></i> <strong style="color:var(--sl-blue);">Facebook Gratis</strong> (Meta Suite)</li>
-                        </ul>
-                        <a href="https://wa.me/593986777289?text=Hola%20Nexo%20Digital!%20Me%20interesa%20el%20Combo%20Top%203." target="_blank" class="sl-btn-combo clip-btn sl-btn-combo-featured">Contratar Top 3</a>
-                    </div>
-                    
-                    <div class="sl-combo-card glass-panel clip-corner sl-combo-s">
-                        <div class="sl-combo-rank-badge rank-s">RANGO S</div>
-                        <h3>Elite</h3>
-                        <p class="sl-combo-sub">5 Redes configuradas al 100%</p>
-                        <div class="sl-combo-price"><span class="sl-price-main">$95</span><span class="sl-price-old">$133 USD</span></div>
-                        <ul class="sl-combo-perks">
-                            <li><i class="fas fa-check"></i> WhatsApp + Instagram + TikTok</li>
-                            <li><i class="fas fa-check"></i> LinkedIn profesional completo</li>
-                            <li><i class="fas fa-check"></i> Facebook Fanpage y Catálogos</li>
-                            <li><i class="fas fa-check"></i> Plan integral de presencia digital</li>
-                            <li><i class="fas fa-check"></i> Soporte de 3 semanas</li>
-                        </ul>
-                        <a href="https://wa.me/593986777289?text=Hola%20Nexo%20Digital!%20Me%20interesa%20el%20Paquete%20Elite." target="_blank" class="sl-btn-combo clip-btn sl-btn-combo-s">Contratar Elite</a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ─── SECCIÓN 04: MANTENIMIENTO MENSUAL ───────────────────────────
-             Los 3 planes mensuales. Cambia los precios igual que en los servicios.
-             Para cambiar el nombre del plan: edita el texto dentro de <h3>
-        ──────────────────────────────────────────────────────────────────── -->
-        <section id="mantenimiento" class="sl-section">
-            <div class="sl-container">
-                <div class="sl-section-header">
-                    <div class="sl-system-tag">04 // SOPORTE</div>
-                    <h2>Mantenimiento <span class="sl-glow-text">Mensual</span></h2>
-                    <p>No te quedes desactualizado. Con nuestros planes mensuales, nos encargamos de que tus configuraciones y catálogos estén siempre al día.</p>
-                </div>
-
-                <div class="sl-maint-grid">
-                    <div class="sl-maint-card glass-panel clip-corner">
-                        <h3>Mantenimiento Basic</h3>
-                        <div class="sl-maint-price">$25 <span>/ mes</span></div>
-                        <ul>
-                            <li><i class="fas fa-check"></i> Análisis mensual de redes</li>
-                            <li><i class="fas fa-check"></i> Reporte con 5 recomendaciones</li>
-                            <li><i class="fas fa-check"></i> Soporte por chat de consultas</li>
-                        </ul>
-                        <a href="https://wa.me/593986777289?text=Hola%20Nexo%20Digital!%20Me%20interesa%20Mantenimiento%20Basic." target="_blank" class="sl-btn-card clip-btn">Contratar Plan</a>
-                    </div>
-                    
-                    <div class="sl-maint-card glass-panel clip-corner sl-maint-featured">
-                        <div class="sl-maint-badge">Recomendado</div>
-                        <h3>Mantenimiento Pro</h3>
-                        <div class="sl-maint-price">$45 <span>/ mes</span></div>
-                        <ul>
-                            <li><i class="fas fa-check"></i> Análisis mensual de redes</li>
-                            <li><i class="fas fa-check"></i> 2 Mensajes de difusión mensual</li>
-                            <li><i class="fas fa-check"></i> Soporte prioritario por WhatsApp</li>
-                            <li><i class="fas fa-check"></i> Ajustes menores en perfiles</li>
-                        </ul>
-                        <a href="https://wa.me/593986777289?text=Hola%20Nexo%20Digital!%20Me%20interesa%20Mantenimiento%20Pro." target="_blank" class="sl-btn-card clip-btn">Contratar Plan</a>
-                    </div>
-                    
-                    <div class="sl-maint-card glass-panel clip-corner">
-                        <h3>Mantenimiento Elite</h3>
-                        <div class="sl-maint-price">$75 <span>/ mes</span></div>
-                        <ul>
-                            <li><i class="fas fa-check"></i> Todo lo del plan Pro</li>
-                            <li><i class="fas fa-check"></i> Actualización mensual de catálogos</li>
-                            <li><i class="fas fa-check"></i> Informe de rendimiento PDF</li>
-                            <li><i class="fas fa-check"></i> Diagnóstico de estrategia completo</li>
-                        </ul>
-                        <a href="https://wa.me/593986777289?text=Hola%20Nexo%20Digital!%20Me%20interesa%20Mantenimiento%20Elite." target="_blank" class="sl-btn-card clip-btn">Contratar Plan</a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ─── SECCIÓN 05: PROCESO DE TRABAJO ──────────────────────────────
-             Los 5 pasos que explican cómo trabajas. Para editar cada paso,
-             busca el texto dentro de cada <h3> y <p> más abajo.
-        ──────────────────────────────────────────────────────────────────── -->
-        <section id="proceso" class="sl-section">
-            <div class="sl-container">
-                <div class="sl-section-header">
-                    <div class="sl-system-tag">05 // METODOLOGÍA</div>
-                    <h2>Nuestros 5 Pasos <span class="sl-glow-text">para el Éxito</span></h2>
-                    <p>Sabemos que tu tiempo es valioso. Hemos optimizado nuestro proceso para dejar tu perfil al 100% con la menor fricción posible.</p>
-                </div>
-                
-                <div class="sl-quest-list">
-                    <div class="sl-quest-item glass-panel clip-corner">
-                        <div class="sl-quest-num">01</div>
-                        <div class="sl-quest-content">
-                            <h3><i class="fas fa-clipboard-list"></i> Formulario de Onboarding</h3>
-                            <p>Llenas nuestro formulario de Google Forms con la información de tu negocio, horarios, logotipos y productos.</p>
-                        </div>
-                    </div>
-                    <div class="sl-quest-connector"></div>
-                    <div class="sl-quest-item glass-panel clip-corner">
-                        <div class="sl-quest-num">02</div>
-                        <div class="sl-quest-content">
-                            <h3><i class="fas fa-pen-nib"></i> Preparación de Textos</h3>
-                            <p>Nuestro equipo redacta los mensajes automatizados, respuestas rápidas y organiza tu catálogo antes de la llamada.</p>
-                        </div>
-                    </div>
-                    <div class="sl-quest-connector"></div>
-                    <div class="sl-quest-item glass-panel clip-corner">
-                        <div class="sl-quest-num">03</div>
-                        <div class="sl-quest-content">
-                            <h3><i class="fas fa-video"></i> Sesión de Configuración</h3>
-                            <p>Nos conectamos por videollamada (Zoom o Meet) de 30 a 60 minutos para aplicar los cambios en vivo contigo.</p>
-                        </div>
-                    </div>
-                    <div class="sl-quest-connector"></div>
-                    <div class="sl-quest-item glass-panel clip-corner">
-                        <div class="sl-quest-num">04</div>
-                        <div class="sl-quest-content">
-                            <h3><i class="fas fa-file-alt"></i> Entrega e Informe</h3>
-                            <p>Te enviamos un informe detallado por WhatsApp con las capturas de pantalla de todo lo configurado y guías de uso en PDF.</p>
-                        </div>
-                    </div>
-                    <div class="sl-quest-connector"></div>
-                    <div class="sl-quest-item glass-panel clip-corner">
-                        <div class="sl-quest-num">05</div>
-                        <div class="sl-quest-content">
-                            <h3><i class="fas fa-shield-alt"></i> Soporte Post-Entrega</h3>
-                            <p>Tienes 2 semanas completas de soporte para resolver dudas operativas sobre el uso de tus redes configuradas.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ─── SECCIÓN 06: PREGUNTAS FRECUENTES ────────────────────────────
-             Para cambiar una pregunta o respuesta, busca el texto con Ctrl+F
-             y edita lo que está entre <span class="faq-question"> y </span>
-             o entre <p class="faq-answer"> y </p>
-        ──────────────────────────────────────────────────────────────────── -->
-        <section id="faq" class="sl-section">
-            <div class="sl-container">
-                <div class="sl-section-header">
-                    <div class="sl-system-tag">06 // DUDAS FRECUENTES</div>
-                    <h2>Preguntas <span class="sl-glow-text">Frecuentes</span></h2>
-                </div>
-                <div class="faq-container">
-                    <div class="sl-faq-item glass-panel clip-corner">
-                        <div class="sl-faq-header">
-                            <span class="faq-question">¿Cómo se realiza el servicio si es 100% remoto?</span>
-                            <span class="faq-icon"><i class="fas fa-plus"></i></span>
-                        </div>
-                        <div class="faq-body"><p class="faq-answer">Nos conectamos por Zoom o Google Meet donde compartimos pantalla. Si la configuración es en el celular, te ayudamos a través de AnyDesk o TeamViewer de manera segura. ¡Es rápido y muy sencillo!</p></div>
-                    </div>
-                    <div class="sl-faq-item glass-panel clip-corner">
-                        <div class="sl-faq-header">
-                            <span class="faq-question">¿Tienen experiencia configurando redes sociales?</span>
-                            <span class="faq-icon"><i class="fas fa-plus"></i></span>
-                        </div>
-                        <div class="faq-body"><p class="faq-answer">Sí, contamos con una metodología validada que ya ha ayudado a decenas de emprendedores y profesionales en Ecuador a estructurar perfiles comerciales atractivos e integrados en el ecosistema Meta.</p></div>
-                    </div>
-                    <div class="sl-faq-item glass-panel clip-corner">
-                        <div class="sl-faq-header">
-                            <span class="faq-question">¿Cómo es la forma de pago? ¿Pagan a plazos?</span>
-                            <span class="faq-icon"><i class="fas fa-plus"></i></span>
-                        </div>
-                        <div class="faq-body"><p class="faq-answer">Nuestro modelo de cobro es 50% de anticipo para iniciar el trabajo de redacción y preparación, y el 50% restante al finalizar el trabajo y hacer la entrega. No cobramos el 100% por adelantado.</p></div>
-                    </div>
-                    <div class="sl-faq-item glass-panel clip-corner">
-                        <div class="sl-faq-header">
-                            <span class="faq-question">¿Qué métodos de pago aceptan?</span>
-                            <span class="faq-icon"><i class="fas fa-plus"></i></span>
-                        </div>
-                        <div class="faq-body"><p class="faq-answer">Aceptamos transferencias bancarias locales en Ecuador, efectivo (para clientes presenciales en Loja) y pagos con tarjeta de crédito/débito nacionales o internacionales a través de la pasarela de pagos PayPhone (QR o link de pago).</p></div>
-                    </div>
-                    <div class="sl-faq-item glass-panel clip-corner">
-                        <div class="sl-faq-header">
-                            <span class="faq-question">¿Trabajan con clientes fuera de la ciudad de Loja?</span>
-                            <span class="faq-icon"><i class="fas fa-plus"></i></span>
-                        </div>
-                        <div class="faq-body"><p class="faq-answer">¡Totalmente! Trabajamos con clientes de todo Ecuador (Quito, Guayaquil, Cuenca, Ambato) y de otros países de Latinoamérica de forma 100% remota. El servicio tiene la misma calidad sin importar dónde te encuentres.</p></div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ─── SECCIÓN 07: LLAMADA A LA ACCIÓN (CTA) ──────────────────────
-             El bloque final grande que invita al cliente a contratar.
-             Cambia el título, el párrafo y el número de WhatsApp de los botones.
-        ──────────────────────────────────────────────────────────────────── -->
-        <section class="sl-section">
-            <div class="sl-container">
-                <div class="sl-cta-box glass-panel">
-                    <div class="sl-system-tag">07 // ACCIÓN</div>
-                    <h2>Haz que tu negocio<br><span class="sl-glow-text">se vea profesional</span></h2>
-              <p>Elige una plantilla y empieza a preparar tu tarjeta digital. Si necesitas un diseño especial, contáctanos.</p>
-                    <div class="sl-cta-actions">
-                        <a href="#plantillas" class="sl-btn-primary clip-btn sl-btn-lg">
-                            <i class="fas fa-id-card"></i><span>Elegir una tarjeta</span>
-                        </a>
-                        <a href="https://wa.me/593986777289?text=Hola%20Nexo%20Digital!%20Quisiera%20agendar%20sesion%20gratuita." target="_blank" class="sl-btn-secondary clip-btn sl-btn-lg">
-                            <i class="far fa-calendar-alt"></i><span>Agendar Llamada</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ─── FOOTER (Pie de página) ───────────────────────────────────────────
-             Aquí cambia: el nombre del negocio, la descripción corta,
-             los links de redes, el teléfono, el email y la ciudad.
-        ──────────────────────────────────────────────────────────────────── -->
-        <footer class="sl-footer">
-            <div class="sl-container">
-                <div class="sl-footer-grid">
-                    <div class="sl-footer-brand">
-                        <h3>NEXUS <span>DIGITAL</span></h3>
-                        <p>Tarjetas digitales profesionales con mini página, QR para compartir y una copia HTML que puedes guardar para usar offline.</p>
-                        <div class="sl-footer-socials">
-                            <a href="https://wa.me/593986777289" target="_blank"><i class="fab fa-whatsapp"></i></a>
-                            <a href="https://instagram.com/nexusdigital.ec" target="_blank"><i class="fab fa-instagram"></i></a>
-                            <a href="https://tiktok.com/@nexusdigital.ec" target="_blank"><i class="fab fa-tiktok"></i></a>
-                        </div>
-                    </div>
-
-                    <div class="sl-footer-contact">
-                        <h4>Contacto</h4>
-                        <ul>
-                            <li><i class="fab fa-whatsapp"></i> +593 98 677 7289</li>
-                            <li><i class="far fa-envelope"></i> nexusdigital@gmail.com</li>
-                            <li><i class="fas fa-map-marker-alt"></i> Loja, Ecuador</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="sl-footer-bottom">
-                    <p>&copy; 2026 Nexus Digital. Todos los derechos reservados.</p>
-                    <div><a href="#">Privacidad</a> &middot; <a href="#">Términos de Servicio</a></div>
-                </div>
-            </div>
-        </footer>
-
-    </main>
-
-
-    <!-- Enlace al archivo JS principal -->
-    <script src="script.js"></script>
-
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js')
-                    .then(() => console.log('✅ SW registrado'))
-                    .catch(e => console.warn('SW error:', e));
-            });
-        }
-    </script>
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <a class="brand brand-footer" href="/"><img src="/img/logos/NEXUS%20DIGITAL.png" alt="" width="40" height="40"><span>Nexo<span class="brand-accent">Digital</span><small>Tarjetas digitales profesionales</small></span></a>
+      <div class="footer-links"><a href="#plantillas">Plantillas</a><a href="#como-funciona">Cómo funciona</a><a href="/NexoDigitalStudio/cloud.html">Acceso de clientes</a><a href="https://wa.me/593986777289" target="_blank" rel="noopener noreferrer">Contacto</a></div>
+    </div>
+    <div class="container footer-bottom"><span>© <span id="year"></span> NexoDigital. Todos los derechos reservados.</span><span>Tarjetas digitales · Mini páginas · QR</span></div>
+  </footer>
+  <script src="/home.js" defer></script>
 </body>
 </html>
-
-
-
-
