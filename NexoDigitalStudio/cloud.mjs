@@ -177,7 +177,7 @@ async function refreshDomains() {
       const body = node("div", "domain-details");
       const title = node("strong", "", domain.domain);
       const statusText = domain.status === "pending_dns" ? "Pendiente de registro TXT" :
-        domain.status === "verifying" ? "Propiedad DNS verificada · falta Netlify/HTTPS" :
+        domain.status === "verifying" ? "Propiedad DNS verificada · falta asociar en Vercel/HTTPS" :
         domain.status === "active" ? "Activo" : domain.status;
       body.append(title, node("small", "", "Estado: " + statusText));
       if (domain.status === "pending_dns" && domain.dnsVerification) {
@@ -196,7 +196,7 @@ async function refreshDomains() {
         }
       }
       if (domain.status === "verifying") {
-        body.append(node("small", "", "Añade el dominio a tu sitio de Netlify, configura el destino CNAME y espera la validación del certificado. No se marca como activo automáticamente."));
+        body.append(node("small", "", "Añade el dominio a tu proyecto de Vercel, configura los registros DNS indicados por Vercel y espera la validación del certificado. No se marca como activo automáticamente."));
       }
       if (domain.dns_target) body.append(node("small", "", "CNAME destino: " + domain.dns_target));
       row.append(body);
