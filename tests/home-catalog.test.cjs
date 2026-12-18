@@ -14,6 +14,11 @@ test("el catálogo contiene exactamente las 40 plantillas sectoriales existentes
     assert.ok(fs.existsSync(path.join(root, item.id, "index.html")), item.id + " debe conservar su página original.");
     assert.ok(fs.existsSync(path.join(root, item.id, "admin", "index.html")), item.id + " debe conservar su editor original.");
     assert.ok(fs.existsSync(path.join(root, item.id, "data", "content.json")), item.id + " debe conservar sus datos heredados.");
+    const original = fs.readFileSync(path.join(root, item.id, "index.html"), "utf8");
+    assert.match(original, /id="card-screen"/, item.id + " debe conservar su tarjeta original.");
+    assert.match(original, /id="landing-screen"/, item.id + " debe conservar su mini página original.");
+    assert.match(original, /btn-flip-info/, item.id + " debe conservar el botón Más Información.");
+    assert.match(original, /nexus-cms\\.js/, item.id + " debe poder recibir los datos personalizados.");
   }
 });
 
