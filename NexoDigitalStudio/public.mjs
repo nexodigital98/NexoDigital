@@ -1,8 +1,10 @@
 import { renderCard, renderMiniPage } from "./render.mjs";
-import { normalizeProfile } from "./core.mjs";
+import { normalizeProfile, TEMPLATES } from "./core.mjs";
+import { toLegacyPayload } from "./legacy-publish.mjs";
 
 const root = document.getElementById("publicSite");
 const slug = new URLSearchParams(location.search).get("slug") || location.pathname.split("/").filter(Boolean).at(-1) || "";
+const templateIds = new Set(TEMPLATES.filter(item => item.id !== "general").map(item => item.id));
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -13,9 +15,7 @@ function element(tag, className, text) {
 
 function showError(text) {
   const box = element("section", "error");
-  const title = element("h1", "", "Página no disponible");
-  const copy = element("p", "", text);
-  box.append(title, copy);
+  box.append(element("h1", "", "Página no disponible"), element("p", "", text));
   root.replaceChildren(box);
 }
 
@@ -29,68 +29,76 @@ async function track(eventType, target = "") {
   } catch {}
 }
 
-function trackContactClicks(container) {
-  container.addEventListener("click", event => {
-    const link = event.target.closest("a");
-    if (!link) return;
-    const href = link.getAttribute("href") || "";
-    if (href.startsWith("https://wa.me/")) track("whatsapp_click", "whatsapp");
-    else if (href.startsWith("tel:")) track("phone_click", "phone");
-    else if (href.startsWith("mailto:")) track("email_click", "email");
-    else if (/facebook|instagram|tiktok|linkedin/i.test(href)) {
-      try { track("social_click", new URL(href, location.origin).hostname); } catch {}
-    } else if (href.startsWith("https:")) {
-      try { track("cta_click", new URL(href).hostname); } catch {}
-    }
-  });
+function trackContactClick(href) {
+  if (href.startsWith("https://wa.me/")) track("whatsapp_click", "whatsapp");
+  else if (href.startsWith("tel:")) track("phone_click", "phone");
+  else if (href.startsWith("mailto:")) track("email_click", "email");
+  else if (/facebook|instagram|tiktok|linkedin/i.test(href)) {
+    try { track("social_click", new URL(href, location.origin).hostname); } catch {}
+  } else if (href.startsWith("https:")) {
+    try { track("cta_click", new URL(href).hostname); } catch {}
+  }
 }
 
-function renderPublicExperience(profile) {
+function renderGeneralExperience(profile) {
   const experience = element("div", "public-experience");
   const cardSection = element("section", "public-card-stage");
-  const cardHeading = element("div", "public-stage-heading");
-  cardHeading.append(
-    element("span", "public-eyebrow", "TU PRESENTACIÓN DIGITAL"),
-    element("p", "", "Una forma directa de conocer y contactar este negocio.")
-  );
-
   const cardRoot = element("div", "public-card-root");
   renderCard(cardRoot, profile);
-
-  const moreButton = element("button", "public-more-button", "Más información");
+  const moreButton = element("button", "public-more-button", "Más información →");
   moreButton.type = "button";
-  moreButton.setAttribute("aria-controls", "publicDetails");
-  moreButton.setAttribute("aria-expanded", "false");
-  const moreArrow = element("span", "", "→");
-  moreButton.append(moreArrow);
-  cardSection.append(cardHeading, cardRoot, moreButton);
-
   const detailsSection = element("section", "public-details-stage");
-  detailsSection.id = "publicDetails";
   detailsSection.hidden = true;
   const backButton = element("button", "public-back-button", "← Volver a la tarjeta");
   backButton.type = "button";
-  const miniPageRoot = element("div", "public-miniweb-root");
-  renderMiniPage(miniPageRoot, profile);
-  detailsSection.append(backButton, miniPageRoot);
-
+  const miniRoot = element("div", "public-miniweb-root");
+  renderMiniPage(miniRoot, profile);
+  cardSection.append(cardRoot, moreButton);
+  detailsSection.append(backButton, miniRoot);
   moreButton.addEventListener("click", () => {
     cardSection.hidden = true;
     detailsSection.hidden = false;
-    moreButton.setAttribute("aria-expanded", "true");
     track("cta_click", "more_information");
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
   backButton.addEventListener("click", () => {
     detailsSection.hidden = true;
     cardSection.hidden = false;
-    moreButton.setAttribute("aria-expanded", "false");
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
-
+  experience.addEventListener("click", event => {
+    const link = event.target.closest("a");
+    if (link) trackContactClick(link.getAttribute("href") || "");
+  });
   experience.append(cardSection, detailsSection);
   root.replaceChildren(experience);
-  trackContactClicks(experience);
+}
+
+function renderSectorExperience(profile) {
+  const wrapper = element("section", "sector-template-wrapper");
+  const frame = element("iframe", "sector-template-frame");
+  frame.title = "Tarjeta digital y mini página de " + (profile.name || "este negocio");
+  frame.loading = "eager";
+  frame.referrerPolicy = "strict-origin-when-cross-origin";
+  frame.src = "/" + encodeURIComponent(profile.templateId) + "/index.html?nexoEmbed=1";
+  const payload = toLegacyPayload(profile);
+
+  frame.addEventListener("load", () => {
+    try {
+      frame.contentWindow.postMessage({ type: "nexus-preview", content: payload }, location.origin);
+      const innerDocument = frame.contentDocument;
+      const moreButton = innerDocument?.getElementById("btn-flip-info");
+      moreButton?.addEventListener("click", () => track("cta_click", "more_information"));
+      innerDocument?.addEventListener("click", event => {
+        const link = event.target.closest("a");
+        if (link) trackContactClick(link.getAttribute("href") || "");
+      });
+    } catch {
+      showError("No se pudo preparar el diseño original de esta plantilla.");
+    }
+  });
+  wrapper.append(frame);
+  root.replaceChildren(wrapper);
 }
 
 (async () => {
@@ -109,7 +117,8 @@ function renderPublicExperience(profile) {
     document.title = (profile.name || result.project.name) + " · NexoDigital";
     const description = document.querySelector('meta[name="description"]');
     if (description) description.content = String(profile.tagline || profile.about || "Presentación profesional").slice(0, 155);
-    renderPublicExperience(profile);
+    if (templateIds.has(profile.templateId)) renderSectorExperience(profile);
+    else renderGeneralExperience(profile);
     track("page_view");
   } catch {
     showError("No se pudo cargar esta presentación. Vuelve a intentarlo más tarde.");
