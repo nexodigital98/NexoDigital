@@ -18,7 +18,7 @@ test("el catálogo contiene exactamente las 40 plantillas sectoriales existentes
     assert.match(original, /id="card-screen"/, item.id + " debe conservar su tarjeta original.");
     assert.match(original, /id="landing-screen"/, item.id + " debe conservar su mini página original.");
     assert.match(original, /btn-flip-info/, item.id + " debe conservar el botón Más Información.");
-    assert.match(original, /nexus-cms\\.js/, item.id + " debe poder recibir los datos personalizados.");
+    assert.match(original, /nexus-cms[.]js/, item.id + " debe poder recibir los datos personalizados.");
   }
 });
 
