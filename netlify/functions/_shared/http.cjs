@@ -105,4 +105,39 @@ function options(event) {
   return event.httpMethod === "OPTIONS" ? json(204) : null;
 }
 
-module.exports = { json, methodNotAllowed, parseBody, config, bearer, getUser, supabaseRequest, handleError, options };
+
+async function supabaseAdminRequest(path, options = {}) {
+  const url = SUPABASE_URL();
+  const serviceRoleKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || "");
+  if (!url || !serviceRoleKey) {
+    const error = new Error("Falta configurar SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY en el entorno seguro de Vercel.");
+    error.statusCode = 503;
+    throw error;
+  }
+  const headers = {
+    apikey: serviceRoleKey,
+    authorization: "Bearer " + serviceRoleKey,
+    ...(options.body !== undefined ? { "content-type": "application/json" } : {}),
+    ...(options.prefer ? { prefer: options.prefer } : {}),
+    ...(options.headers || {})
+  };
+  const response = await fetch(url + "/rest/v1/" + path, {
+    method: options.method || "GET",
+    headers,
+    body: options.body === undefined ? undefined : JSON.stringify(options.body)
+  });
+  const text = await response.text();
+  let data = null;
+  if (text) {
+    try { data = JSON.parse(text); } catch { data = { message: text.slice(0, 500) }; }
+  }
+  if (!response.ok) {
+    const message = data?.message || data?.error_description || data?.hint || "No se pudo completar la operación administrativa.";
+    const error = new Error(message);
+    error.statusCode = response.status === 401 ? 401 : response.status === 403 ? 403 : response.status === 409 ? 409 : 400;
+    throw error;
+  }
+  return data;
+}
+
+module.exports = { json, methodNotAllowed, parseBody, config, bearer, getUser, supabaseRequest, supabaseAdminRequest, handleError, options };
