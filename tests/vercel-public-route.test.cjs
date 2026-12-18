@@ -21,3 +21,7 @@ test("las llamadas a funciones Netlify conservan el adaptador Vercel", () => {
   assert.ok(fs.existsSync(path.join(root, "api", "[name].js")));
   assert.ok(fs.existsSync(path.join(root, "api", "_adapter.cjs")));
 });
+
+test("el build estático no expone el código fuente de las funciones API", () => {
+  assert.ok(!fs.existsSync(path.join(root, "dist", "api")), "El código de api/ no debe copiarse al directorio público.");
+});
