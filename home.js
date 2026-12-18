@@ -76,14 +76,14 @@
     count.textContent = "Catálogo no disponible";
   }
 
-  search.addEventListener("input", renderTemplates);
-  menuToggle.addEventListener("click", () => {
+  if (search) search.addEventListener("input", renderTemplates);
+  if (menuToggle && mainNav) menuToggle.addEventListener("click", () => {
     const open = mainNav.classList.toggle("open");
     menuToggle.setAttribute("aria-expanded", String(open));
     menuToggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
     menuToggle.textContent = open ? "×" : "☰";
   });
-  mainNav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
+  if (mainNav && menuToggle) mainNav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
     mainNav.classList.remove("open");
     menuToggle.setAttribute("aria-expanded", "false");
     menuToggle.setAttribute("aria-label", "Abrir menú");
