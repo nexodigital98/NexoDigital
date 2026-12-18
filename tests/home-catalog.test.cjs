@@ -41,6 +41,6 @@ test("el Studio original no se redirige al catálogo y mantiene su editor Cloud"
 
 test("cada tarjeta del catálogo enlaza a la página y al editor sectorial originales", () => {
   const js = fs.readFileSync(path.join(root, "home.js"), "utf8");
-  assert.match(js, /item\.id\s*\+\s*"\/index\.html"/);
-  assert.match(js, /item\.id\s*\+\s*"\/admin\/index\.html"/);
+  assert.ok(js.includes('preview.href = "/" + encodeURIComponent(item.id) + "/index.html";'));
+  assert.ok(js.includes('edit.href = "/" + encodeURIComponent(item.id) + "/admin/index.html";'));
 });
