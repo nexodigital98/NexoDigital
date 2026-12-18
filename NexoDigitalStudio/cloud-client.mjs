@@ -6,7 +6,7 @@ async function getConfig() {
   if (cachedConfig) return cachedConfig;
   const response = await fetch("/.netlify/functions/auth-config", { cache: "no-store" });
   const data = await response.json();
-  if (!response.ok || !data.enabled) throw new Error(data.error || "La nube todavía no está configurada. Revisa Supabase y las variables de Netlify.");
+  if (!response.ok || !data.enabled) throw new Error(data.error || "La nube todavía no está configurada. Revisa Supabase y las variables de Vercel.");
   cachedConfig = data;
   return data;
 }

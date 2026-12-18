@@ -1,5 +1,5 @@
 const { resolveTxt } = require("node:dns/promises");
-const { json, methodNotAllowed, parseBody, getUser, supabaseRequest, handleError, options } = require("./_shared/http.cjs");
+const { json, methodNotAllowed, parseBody, getUser, supabaseRequest, supabaseAdminRequest, handleError, options } = require("./_shared/http.cjs");
 const { cleanText, validDomain } = require("./_shared/validation.cjs");
 
 exports.handler = async (event) => {
@@ -38,14 +38,14 @@ exports.handler = async (event) => {
       return json(409, { verified: false, status: "pending_dns", error: "El registro TXT existe, pero su valor no coincide con el token de verificación de este dominio." });
     }
 
-    const verified = await supabaseRequest(context, "rpc/nexo_mark_domain_dns_verified", {
+    const verified = await supabaseAdminRequest("rpc/nexo_mark_domain_dns_verified", {
       method: "POST",
-      body: { p_domain_id: domain.id }
+      body: { p_domain_id: domain.id, p_actor_id: context.user.id }
     });
     return json(200, {
       verified: true,
       domain: verified,
-      note: "Propiedad DNS verificada. El siguiente paso es añadir el dominio a tu sitio en Netlify, configurar el destino CNAME y esperar el certificado HTTPS."
+      note: "Propiedad DNS verificada. El siguiente paso es añadir el dominio a tu proyecto de Vercel, configurar los registros DNS que indique Vercel y esperar el certificado HTTPS."
     });
   } catch (error) {
     return handleError(error);

@@ -24,7 +24,7 @@ exports.handler = async (event) => {
       });
       const rows = await supabaseRequest(context, "custom_domains?" + query.toString());
       return json(200, {
-        dnsTarget: process.env.NETLIFY_DOMAIN_TARGET || null,
+        dnsTarget: process.env.VERCEL_DOMAIN_TARGET || null,
         domains: (rows || []).map(domain => ({
           ...domain,
           dnsVerification: dnsInstructions(domain.domain, domain.verification_token)
@@ -48,7 +48,7 @@ exports.handler = async (event) => {
       return json(201, {
         domain: { ...item, dns_target: process.env.NETLIFY_DOMAIN_TARGET || null, dnsVerification: dnsInstructions(item.domain, item.verification_token) },
         dnsTarget: process.env.NETLIFY_DOMAIN_TARGET || null,
-        note: "Crea el registro TXT indicado y luego pulsa Verificar DNS. Después de validar la propiedad, todavía deberás asociar el dominio en Netlify y esperar su certificado HTTPS."
+        note: "Crea el registro TXT indicado y luego pulsa Verificar DNS. Después de validar la propiedad, todavía deberás añadir el dominio al proyecto de Vercel, configurar los DNS que indique Vercel y esperar su certificado HTTPS."
       });
     }
     return methodNotAllowed(["GET", "POST", "OPTIONS"]);
