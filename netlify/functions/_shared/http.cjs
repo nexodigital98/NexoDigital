@@ -37,7 +37,7 @@ function config() {
   const url = SUPABASE_URL();
   const anonKey = SUPABASE_ANON_KEY();
   if (!url || !anonKey) {
-    const error = new Error("Falta configurar SUPABASE_URL y SUPABASE_ANON_KEY en Netlify.");
+    const error = new Error("Falta configurar SUPABASE_URL y SUPABASE_ANON_KEY en Vercel.");
     error.statusCode = 503;
     throw error;
   }
