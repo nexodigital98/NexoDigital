@@ -25,10 +25,11 @@ Configura en Project → Settings → Environment Variables, para Preview y Prod
 |---|---|
 | `SUPABASE_URL` | URL HTTPS del proyecto Supabase |
 | `SUPABASE_ANON_KEY` | Clave pública del proyecto (nunca service_role) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Solo backend: para marcar dominios después de validar DNS. Nunca usar en el navegador ni exponer en respuestas. |
 | `PUBLIC_SITE_URL` | URL canónica de NexoDigital |
 | `VERCEL_DOMAIN_TARGET` | Opcional; úsalo solo si has confirmado el destino CNAME que Vercel indica para tu proyecto. Los dominios raíz pueden requerir un registro A distinto. |
 
-No subas secretos a GitHub ni los incluyas en archivos del navegador. Las funciones actuales validan el JWT de Supabase y realizan las operaciones con la clave pública y el contexto del usuario; RLS sigue siendo obligatorio.
+No subas secretos a GitHub ni los incluyas en archivos del navegador. La clave `SUPABASE_SERVICE_ROLE_KEY` debe permanecer exclusivamente en variables de entorno del backend. Las funciones actuales validan el JWT de Supabase y realizan las operaciones con la clave pública y el contexto del usuario; RLS sigue siendo obligatorio.
 
 ## Despliegue
 
