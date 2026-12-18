@@ -31,3 +31,14 @@ GitHub Actions ejecuta ambos comandos en cada push a main o ramas feature/** y e
 ## Alcance fuera de esta entrega
 
 La fase 5 está en beta inicial: autenticación, base de datos con RLS, proyectos en nube, publicación, versiones e indicadores básicos están implementados. Dominios permiten verificar la propiedad mediante TXT DNS, aunque la asociación en Netlify sigue manual; cobros todavía no están activos.
+
+
+## Rediseño del producto (en revisión)
+
+La página principal se orienta al catálogo de las 40 plantillas sectoriales. Cada ficha ofrece:
+- **Ver diseño**: abre el HTML original del sector.
+- **Abrir editor**: abre el editor sectorial heredado, que prepara un ZIP con los cambios; todavía no sincroniza directamente con Cloud.
+
+El acceso al editor NexoDigital Studio y al Panel Cloud se conserva. Los proyectos Studio con una plantilla sectorial se publican usando el HTML original de esa plantilla, mediante el adaptador `NexoDigitalStudio/legacy-publish.mjs` y el CMS heredado. Los perfiles generales siguen usando el renderizador común.
+
+El rediseño está en una rama de revisión y no forma parte de producción hasta fusionar el Pull Request correspondiente. La vista previa de Vercel puede estar sujeta a Deployment Protection.
