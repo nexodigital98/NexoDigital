@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, "..");
 const output = path.join(root, "dist");
 const excludedTopLevel = new Set([
   ".git", ".github", ".netlify", "node_modules", "dist",
-  "netlify", "supabase", "tests", "docs", "scripts",
+  "api", "netlify", "supabase", "tests", "docs", "scripts",
   "package.json", "package-lock.json", "README.md", "netlify.toml",
   "NexusBuilder.js", "Generar_Cliente.bat", "GUIA_PERSONALIZACION.md",
   "fixEncoding.js", "reduceBoxes.js", "temp-script.js", "updateWebsites.js"
@@ -46,7 +46,7 @@ function main() {
     copied += 1;
   }
 
-  for (const forbidden of ["netlify", "supabase", "tests", "docs", ".github", "package.json"]) {
+  for (const forbidden of ["api", "netlify", "supabase", "tests", "docs", ".github", "package.json"]) {
     if (fs.existsSync(path.join(output, forbidden))) {
       throw new Error("El directorio público contiene contenido privado/de desarrollo: " + forbidden);
     }

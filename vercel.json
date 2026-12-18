@@ -3,6 +3,10 @@
     {
       "source": "/.netlify/functions/:name",
       "destination": "/api/:name"
+    },
+    {
+      "source": "/p/:slug",
+      "destination": "/NexoDigitalStudio/public.html"
     }
   ]
 }
