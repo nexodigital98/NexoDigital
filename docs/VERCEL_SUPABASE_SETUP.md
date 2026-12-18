@@ -26,7 +26,7 @@ Configura en Project → Settings → Environment Variables, para Preview y Prod
 | `SUPABASE_URL` | URL HTTPS del proyecto Supabase |
 | `SUPABASE_ANON_KEY` | Clave pública del proyecto (nunca service_role) |
 | `PUBLIC_SITE_URL` | URL canónica de NexoDigital |
-| `NETLIFY_DOMAIN_TARGET` | Ya no es necesario para el hosting de la aplicación en Vercel; se conserva solo mientras el flujo de dominios propios use ese proveedor |
+| `VERCEL_DOMAIN_TARGET` | Opcional; úsalo solo si has confirmado el destino CNAME que Vercel indica para tu proyecto. Los dominios raíz pueden requerir un registro A distinto. |
 
 No subas secretos a GitHub ni los incluyas en archivos del navegador. Las funciones actuales validan el JWT de Supabase y realizan las operaciones con la clave pública y el contexto del usuario; RLS sigue siendo obligatorio.
 
@@ -47,5 +47,5 @@ Esta adaptación no cambia ni elimina el exportador HTML autónomo existente. La
 
 - El adaptador expone únicamente nombres incluidos en una lista estática; no acepta rutas de archivo arbitrarias.
 - El adaptador no convierte las funciones de Netlify a una API nueva; mantiene compatibilidad para reducir cambios.
-- Los dominios personalizados requieren configurar el dominio en el proveedor DNS/hosting y obtener HTTPS; verificar el TXT solo acredita control del dominio.
+- Los dominios personalizados requieren añadir primero el dominio al proyecto Vercel, configurar los registros DNS exactos que muestra Vercel y esperar HTTPS. Verificar el TXT solo acredita control del dominio; no asocia automáticamente el dominio al proyecto.
 - La integración GitHub de Supabase y el despliegue de migraciones deben configurarse por separado del despliegue de funciones Vercel.
