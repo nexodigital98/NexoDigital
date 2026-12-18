@@ -45,7 +45,7 @@ exports.handler = async (event) => {
     return json(200, {
       verified: true,
       domain: verified,
-      note: "Propiedad DNS verificada. El siguiente paso es añadir el dominio a tu sitio en Netlify, configurar el destino CNAME y esperar el certificado HTTPS."
+      note: "Propiedad DNS verificada. El siguiente paso es añadir el dominio a tu proyecto de Vercel, configurar los registros DNS que indique Vercel y esperar el certificado HTTPS."
     });
   } catch (error) {
     return handleError(error);
