@@ -35,10 +35,11 @@ No subas secretos a GitHub ni los incluyas en archivos del navegador. La clave `
 
 1. Añade las variables de entorno en Vercel.
 2. Confirma que el proyecto Vercel tenga `Build Command: npm run build` y `Output Directory: dist`.
-3. Despliega una Preview desde esta rama.
-4. Comprueba `/.netlify/functions/auth-config`; debe devolver la configuración pública de Supabase, nunca claves privadas.
-5. Prueba registro e inicio de sesión, creación/guardado de proyecto, publicación, lectura pública y analítica con dos cuentas distintas.
-6. No fusiones a `main` hasta pasar esas pruebas.
+3. `PUBLIC_SITE_URL` está configurada separadamente para Production (`https://nexusdigital-psi.vercel.app`) y para esta rama Preview. Si cambias de dominio o de rama, actualiza esa variable antes de publicar.
+4. Despliega una Preview desde esta rama.
+5. Comprueba `/.netlify/functions/auth-config`; debe devolver la configuración pública de Supabase, nunca claves privadas.
+6. Prueba registro e inicio de sesión, creación/guardado de proyecto, publicación, lectura pública y analítica con dos cuentas distintas.
+7. No fusiones a `main` hasta pasar esas pruebas.
 
 ## Modo offline
 
