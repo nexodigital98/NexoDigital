@@ -26,5 +26,5 @@ test("el diseño público carga los estilos del flujo tarjeta y miniweb", () => 
 
 test("el Service Worker versiona la experiencia pública renovada", () => {
   const sw = fs.readFileSync(path.join(root, "NexoDigitalStudio", "sw.js"), "utf8");
-  assert.match(sw, /nexodigital-studio-v6/);
+  assert.match(sw, /nexodigital-studio-v8/);
 });
