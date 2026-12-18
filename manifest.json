@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "Nexus Digital",
   "short_name": "Nexus Digital",
   "description": "Tarjeta digital profesional de Nexus Digital",
@@ -9,22 +9,19 @@
   "theme_color": "#00E5FF",
   "icons": [
     {
-      "src": "img/logos/LOGO.png",
+      "src": "img/logos/NEXUS%20DIGITAL.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "img/logos/LOGO.png",
+      "src": "img/logos/NEXUS%20DIGITAL.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     }
   ],
-  "categories": [
-    "business",
-    "productivity"
-  ],
+  "categories": ["business", "productivity"],
   "lang": "es",
   "dir": "ltr"
 }
