@@ -58,3 +58,10 @@ GitHub Actions ejecuta ambas comprobaciones en pushes y Pull Requests.
 
 ## Pendiente antes de producción SaaS
 Configurar Supabase/Netlify, probar registro y confirmación de correo, permisos con usuarios distintos, publicar/retirar, límites, restaurar versiones, verificar dominios y elegir/integrar la pasarela de pagos.
+
+
+## Publicación con plantilla sectorial
+
+Cuando un proyecto Cloud tiene un `templateId` que coincide con una de las 40 plantillas heredadas, la ruta pública carga el HTML original de ese sector dentro de un iframe y le envía los datos del proyecto mediante el mensaje seguro `nexus-preview`. El CMS de la plantilla aplica los textos, colores, imágenes, redes y secciones del proyecto. Así se conserva la tarjeta original y su botón Más Información; los perfiles generales continúan usando el renderizador del Studio.
+
+La publicación sectorial mantiene el diseño visual original. La edición desde el editor heredado sigue descargando un ZIP y todavía no escribe directamente en Cloud; la sincronización directa de ese editor es una tarea pendiente.

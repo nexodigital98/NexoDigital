@@ -19,6 +19,7 @@ window.addEventListener('message',event=>{
  applyData(event.data.content);
 });
 document.addEventListener('DOMContentLoaded',async()=>{
+ if(new URLSearchParams(location.search).get('nexoEmbed')==='1')return;
  try{const response=await fetch('data/content.json',{cache:'no-store'});if(!response.ok)return;const data=await response.json();if(isObject(data))applyData(data)}
  catch(error){console.warn('Nexo CMS: se usan los valores estáticos del HTML.',error)}
 });

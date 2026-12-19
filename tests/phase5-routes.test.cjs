@@ -65,7 +65,7 @@ test("equipo e invitaciones usan RPC protegidas y exportación solo permite owne
 test("el Service Worker no cachea APIs y versiona los nuevos módulos Cloud", () => {
   const sw = read("NexoDigitalStudio/sw.js");
   assert.ok(sw.includes('url.pathname.startsWith("/.netlify/functions/")'));
-  assert.ok(sw.includes("nexodigital-studio-v5"));
+  assert.ok(sw.includes("nexodigital-studio-v8"));
   assert.ok(sw.includes('"./cloud.mjs"'));
 });
 
